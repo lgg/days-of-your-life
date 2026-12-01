@@ -1,10 +1,10 @@
 {
   "name": "days-of-your-life",
-  "version": "1.0.0",
-  "description": "Simple visualization for days of your life",
-  "main": "script.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A minimal calendar of the days of your life",
   "scripts": {
-    "gulp": "gulp"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -12,19 +12,5 @@
   },
   "author": "lgg",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/lgg/days-of-your-life/issues"
-  },
-  "homepage": "https://lgg.github.io/days-of-your-life/",
-  "devDependencies": {
-    "gulp": "^3.9.1",
-    "gulp-autoprefixer": "^3.1.0",
-    "gulp-concat": "^2.6.0",
-    "gulp-cssmin": "^0.1.7",
-    "gulp-jsmin": "^0.1.5",
-    "gulp-livereload": "^3.8.1"
-  },
-  "dependencies": {
-    "downloadjs": "^1.4.2"
-  }
+  "homepage": "https://lgg.github.io/days-of-your-life/"
 }
