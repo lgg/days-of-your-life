@@ -178,7 +178,27 @@
           "sexAll": "Both sexes",
           "switchLight": "Switch to light theme",
           "switchDark": "Switch to dark theme",
-          "switchLanguage": "Switch language to {language}"
+          "switchLanguage": "Switch language to {language}",
+          "reset": "Reset saved settings",
+          "resetConfirm": "Clear this app's saved birth date, settings, language and theme?",
+          "resetFileConfirm": "Clear saved preferences? This offline file will reopen with its embedded calendar.",
+          "resetFailed": "Could not clear browser storage. Clear the site's data in your browser settings.",
+          "help": "About settings and statistics",
+          "helpShort": "Help",
+          "goDay": "Go to day",
+          "goDate": "By date",
+          "goNumber": "By day number",
+          "date": "Date",
+          "dayNumber": "Day number",
+          "go": "Go",
+          "cancel": "Cancel",
+          "close": "Close",
+          "jumpRange": "Calendar: {start} – {end} · Days 1–{count}",
+          "jumpDateInvalid": "Enter a valid calendar date.",
+          "jumpNumberInvalid": "Enter a positive whole day number.",
+          "jumpDateRange": "Date is outside the calendar ({start} – {end}).",
+          "jumpNumberRange": "Day number must be between 1 and {count}.",
+          "jumpMissing": "Generate a calendar first."
         }
       },
       "ru": {
@@ -298,7 +318,27 @@
           "sexAll": "Оба пола",
           "switchLight": "Переключить на светлую тему",
           "switchDark": "Переключить на тёмную тему",
-          "switchLanguage": "Переключить язык на {language}"
+          "switchLanguage": "Переключить язык на {language}",
+          "reset": "Сбросить сохранённые настройки",
+          "resetConfirm": "Удалить сохранённую дату рождения, настройки, язык и тему?",
+          "resetFileConfirm": "Удалить сохранённые настройки? Автономный файл снова откроется со встроенным календарём.",
+          "resetFailed": "Не удалось очистить хранилище. Очисти данные сайта в настройках браузера.",
+          "help": "О настройках и статистике",
+          "helpShort": "Справка",
+          "goDay": "К выбранному дню",
+          "goDate": "По дате",
+          "goNumber": "По номеру дня",
+          "date": "Дата",
+          "dayNumber": "Номер дня",
+          "go": "Перейти",
+          "cancel": "Отмена",
+          "close": "Закрыть",
+          "jumpRange": "Календарь: {start} – {end} · Дни 1–{count}",
+          "jumpDateInvalid": "Введи корректную календарную дату.",
+          "jumpNumberInvalid": "Введи положительный целый номер дня.",
+          "jumpDateRange": "Дата вне диапазона календаря ({start} – {end}).",
+          "jumpNumberRange": "Номер дня должен быть от 1 до {count}.",
+          "jumpMissing": "Сначала создай календарь."
         }
       }
     };
@@ -429,7 +469,7 @@
     .header-controls button:hover, .header-controls button:active,
     .header-controls summary:hover { background: transparent; border: 0; box-shadow: none; }
     .header-controls :focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
-    .theme svg { width: 22px; height: 22px; display: block; }
+    .theme svg, #reset-settings svg { width: 22px; height: 22px; display: block; }
     .flag { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
     .flag-svg { width: 24px; height: 16px; display: block; }
     .language-menu { position: absolute; z-index: 3; right: 0; top: 100%; padding: 5px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; min-width: max-content; }
@@ -446,18 +486,38 @@
     .fields { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 10px; }
     .fields input { text-align: center; }
     #reference-age { width: 94px; }
-    .reference-help { margin-top: 6px; }
-    .benchmark { margin: 18px auto 0; max-width: 720px; }
-    .benchmark-fields { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
-    .benchmark-fields select { min-height: 40px; max-width: 100%; }
-    .benchmark-value { margin-top: 12px; }
+    .reference-help { margin: 0; }
+    .fields select { min-height: 44px; max-width: 100%; }
+    #benchmark-sex { width: 115px; }
+    #benchmark-region { width: 185px; }
+    .benchmark { margin: 12px auto 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; }
+    .benchmark-value { margin: 0; }
     .benchmark-value strong { font-size: 19px; font-variant-numeric: tabular-nums; }
-    .benchmark button { min-height: 36px; margin-top: 8px; padding: 5px 12px; font-size: 13px; }
-    .benchmark details { margin-top: 8px; color: var(--muted); font-size: 12px; }
-    .benchmark details summary { cursor: pointer; }
+    #use-benchmark { min-height: 36px; margin: 0; padding: 7px 12px; font-size: 13px; line-height: 20px; }
+    #open-help { display: grid; place-items: center; width: 36px; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+    #open-help svg { width: 19px; height: 19px; }
+    #open-help:hover { color: var(--fg); }
+    dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+    dialog::backdrop { background: rgba(0,0,0,.52); }
+    dialog h2 { margin: 0 0 12px; }
+    dialog form { margin: 0; }
+    .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+    .dialog-modes { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 16px 0; }
+    .dialog-modes label { display: flex; align-items: center; gap: 6px; }
+    .dialog-modes input { width: 16px; height: 16px; min-height: 0; padding: 0; accent-color: var(--button-bg); }
+    #jump-dialog .field input { width: 100%; min-width: 0; }
+    #jump-error { color: var(--accent); margin-top: 8px; overflow-wrap: anywhere; }
+    #help-dialog .note { margin: 0 0 12px; }
+    #help-dialog details { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    #help-dialog summary { cursor: pointer; }
+    .print-reference { display: none; }
+    @media print { dialog, dialog[open] { display: none !important; } .print-reference { display: block; } }
+    :root[data-has-calendar] h1 { margin-top: 24px; font-size: clamp(26px,4vw,36px); }
+    :root[data-has-calendar] #birth-form { margin-top: 16px; }
+    :root[data-has-calendar] .results { margin-top: 20px; }
     #benchmark-sources { display: flex; justify-content: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 6px; }
     #benchmark-method { margin-top: 6px; }
-    .benchmark-result { margin: -4px 0 16px; text-align: center; font-size: 13px; color: var(--muted); }
+    .benchmark-result { margin: -4px 0 10px; text-align: center; font-size: 13px; color: var(--muted); }
     @media print { .benchmark-result { margin: 5px 0; } :root[data-print-summary="false"] .benchmark-result { display: none; } }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
     input, select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
@@ -509,11 +569,11 @@
       :root { --columns: 31; }
       .page { padding-inline: 12px; }
       .fields { gap: 8px; }
-      .fields .field { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; }
+      .fields .field { flex: 1 1 calc((100% - 24px) / 4); min-width: 0; }
       .fields .field input { width: 100%; min-width: 0; padding-inline: 5px; }
-      .fields .field:last-of-type { flex-basis: 100%; align-items: center; }
-      .fields .field:last-of-type input { width: 94px; }
-      .primary { flex-basis: 100%; }
+      .fields .field:nth-of-type(n+5) { flex: 1 1 calc((100% - 8px) / 2); }
+      .fields .field select { width: 100% !important; min-width: 0; }
+      .fields .primary { flex-basis: 100%; }
       .summary { gap: 18px 24px; }
     }
     @media print {
@@ -570,6 +630,9 @@
           <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>
         </button>
       </div>
+      <button type="button" id="reset-settings" data-i18n-aria="reset" data-i18n-title="reset" aria-label="Reset saved settings" title="Reset saved settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7"/></svg>
+      </button>
       </div>
     </header>
     <h1 data-i18n="title">One square. One day.</h1>
@@ -580,37 +643,61 @@
         <label class="field"><span data-i18n="month">Month</span><input id="birth-month" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="MM" data-i18n-placeholder="datePlaceholderMonth" required></label>
         <label class="field"><span data-i18n="year">Year</span><input id="birth-year" type="number" inputmode="numeric" min="1900" step="1" placeholder="YYYY" data-i18n-placeholder="datePlaceholderYear" required></label>
         <label class="field"><span data-i18n="age">Target age</span><input id="reference-age" type="number" inputmode="numeric" min="1" max="150" step="1" value="80" required aria-describedby="reference-help"></label>
+        <label class="field"><span data-i18n="sex">Sex (optional)</span><select id="benchmark-sex">
+          <option value="both" data-i18n="both">Not specified</option>
+          <option value="male" data-i18n="male">Male</option>
+          <option value="female" data-i18n="female">Female</option>
+        </select></label>
+        <label class="field"><span data-i18n="region">Comparison region</span><select id="benchmark-region">
+          <option value="auto" data-i18n="autoRegion">By language</option>
+          <option value="cis" data-i18n="cis">Russia &amp; CIS (8 countries)</option>
+          <option value="russia" data-i18n="russia">Russia</option>
+          <option value="western" data-i18n="western">US &amp; EU</option>
+          <option value="us" data-i18n="us">United States</option>
+          <option value="eu" data-i18n="eu">European Union</option>
+        </select></label>
         <button class="primary" id="show" type="submit">Show calendar</button>
       </div>
       <p id="error" role="alert" hidden></p>
-      <p class="note reference-help" id="reference-help" data-i18n="ageHelp">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
       <section class="benchmark" aria-labelledby="benchmark-title">
-        <div class="benchmark-fields">
-          <label class="field"><span data-i18n="sex">Sex (optional)</span><select id="benchmark-sex">
-            <option value="both" data-i18n="both">Not specified</option>
-            <option value="male" data-i18n="male">Male</option>
-            <option value="female" data-i18n="female">Female</option>
-          </select></label>
-          <label class="field"><span data-i18n="region">Comparison region</span><select id="benchmark-region">
-            <option value="auto" data-i18n="autoRegion">By language</option>
-            <option value="cis" data-i18n="cis">Russia &amp; CIS (8 countries)</option>
-            <option value="russia" data-i18n="russia">Russia</option>
-            <option value="western" data-i18n="western">US &amp; EU</option>
-            <option value="us" data-i18n="us">United States</option>
-            <option value="eu" data-i18n="eu">European Union</option>
-          </select></label>
-        </div>
         <p class="benchmark-value" aria-live="polite"><span id="benchmark-title" data-i18n="average">Life expectancy at birth</span>: <strong id="benchmark-value"></strong> <span class="note" id="benchmark-region-year"></span></p>
-        <button id="use-benchmark" type="button" data-i18n-title="roundedHelp" title="The suggested target is rounded to a whole year."></button>
-        <p class="note" data-i18n="benchmarkHelp">Population data at birth, not your personal life expectancy or remaining years. The target stays independent.</p>
-        <details>
-          <summary data-i18n="sourceMethod">Sources and method</summary>
-          <p id="benchmark-method"></p>
-          <div id="benchmark-sources"></div>
-        </details>
+        <button id="use-benchmark" type="button"></button>
+        <button type="button" id="open-help" data-i18n-aria="help" data-i18n-title="help" aria-label="About settings and statistics" title="About settings and statistics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.7 1.2-1.7 2.7M12 17h.01"/></svg>
+        </button>
       </section>
-      <p class="note privacy" data-i18n="privacy">Your settings and birth date are saved locally in this browser. No account or tracking.</p>
     </form>
+    <dialog id="help-dialog" class="no-print" aria-labelledby="help-title">
+      <h2 id="help-title" data-i18n="help">About settings and statistics</h2>
+      <p class="note" id="reference-help" data-i18n="ageHelp">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
+      <p class="note" data-i18n="benchmarkHelp">Population data at birth, not your personal life expectancy or remaining years. The target stays independent.</p>
+      <p class="note" data-i18n="roundedHelp">The suggested target is rounded to a whole year.</p>
+      <p class="note" data-i18n="privacy">Your settings and birth date are saved locally in this browser. No account or tracking.</p>
+      <p class="note" id="calendar-help" data-i18n="calendarHelp">Select a day to see its date. With the calendar focused, use arrow keys to move between days.</p>
+      <details>
+        <summary data-i18n="sourceMethod">Sources and method</summary>
+        <p id="benchmark-method"></p>
+        <div id="benchmark-sources"></div>
+      </details>
+      <form method="dialog" class="dialog-actions"><button data-i18n="close">Close</button></form>
+    </dialog>
+    <dialog id="jump-dialog" class="no-print" aria-labelledby="jump-title">
+      <h2 id="jump-title" data-i18n="goDay">Go to day</h2>
+      <p class="note" id="jump-range"></p>
+      <form id="jump-form" novalidate>
+        <div class="dialog-modes">
+          <label><input type="radio" name="jump-mode" value="date" checked><span data-i18n="goDate">By date</span></label>
+          <label><input type="radio" name="jump-mode" value="number"><span data-i18n="goNumber">By day number</span></label>
+        </div>
+        <label id="jump-date-field" class="field"><span data-i18n="date">Date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-error"></label>
+        <label id="jump-number-field" class="field" hidden><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" aria-describedby="jump-range jump-error"></label>
+        <p id="jump-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="jump-cancel" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="primary" data-i18n="go">Go</button>
+        </div>
+      </form>
+    </dialog>
     <noscript><p data-i18n="noscript">JavaScript is required to generate the calendar.</p></noscript>
     <section id="results" class="results" hidden aria-labelledby="calendar-title">
       <dl class="summary" aria-live="polite">
@@ -626,6 +713,7 @@
         <div><h2 id="calendar-title" data-i18n="calendar">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
         <div class="actions no-print">
           <button type="button" id="jump" data-i18n="jump">Go to today</button>
+          <button type="button" id="jump-day" data-i18n="goDay" aria-haspopup="dialog">Go to day</button>
           <button type="button" id="open-export" aria-expanded="false" aria-controls="export-panel" data-i18n="export">Export</button>
         </div>
       </div>
@@ -665,8 +753,7 @@
         <span class="legend-today"><i class="key today" aria-hidden="true"></i><span data-i18n="today">Today</span></span>
         <span><i class="key future" aria-hidden="true"></i><span data-i18n="ahead">Ahead</span></span>
       </div>
-      <p class="note" id="reference-note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
-      <p class="note no-print" id="calendar-help" data-i18n="calendarHelp">Select a day to see its date. With the calendar focused, use arrow keys to move between days.</p>
+      <p class="note print-reference" id="reference-note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
       <div id="days" class="calendar" tabindex="0" role="group" aria-label="Daily life calendar" data-i18n-aria="calendarAria" aria-describedby="calendar-help day-detail"></div>
       <p class="detail" id="day-detail" aria-live="polite"></p>
     </section>
@@ -1001,6 +1088,29 @@
         layout:oneOf('layout',['single','multi']),format:oneOf('format',['png','svg']),
         theme:oneOf('theme',['current','light','dark']),summary:typeof o.summary==='boolean'?o.summary:true};
     }
+    function resolveJump(mode,value,birth,end) {
+      if(!Number.isInteger(birth)||!Number.isInteger(end)||end<=birth)return {error:'jumpMissing'};
+      const raw=String(value??'');
+      let day;
+      if(mode==='number') {
+        if(!/^\d+$/.test(raw)||Number(raw)<1)return {error:'jumpNumberInvalid'};
+        if(!Number.isSafeInteger(Number(raw))||Number(raw)>end-birth)return {error:'jumpNumberRange'};
+        day=birth+Number(raw)-1;
+      } else {
+        const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+        if(!match)return {error:'jumpDateInvalid'};
+        const [year,month,date]=match.slice(1).map(Number);
+        if(year<100||month<1||month>12||date<1||date>31)return {error:'jumpDateInvalid'};
+        day=ordinal(year,month,date);
+        if(iso(day)!==raw)return {error:'jumpDateInvalid'};
+        if(day<birth||day>=end)return {error:'jumpDateRange'};
+      }
+      return {day};
+    }
+    function clearAppPreferences(storage,keys) {
+      try {for(const key of keys)storage.removeItem(key);return true;}
+      catch (_) {return false;}
+    }
     function parseSavedBirth(value,today) {
       const match=typeof value==='string'?/^(\d{4})-(\d{2})-(\d{2})$/.exec(value):null;
       return match?parseBirth(match[3],match[2],match[1],today):null;
@@ -1143,6 +1253,7 @@
         renderLanguageControls();
         syncThemeButton();
         renderBenchmark();
+        if($('jump-dialog').open){updateJumpRange();validateJump(false);}
         if(errorMessage)showError(errorMessage.key,errorMessage.extra);
         if(birth!==null){
           exportRequest++;clearDownload();exportStatus('');
@@ -1198,10 +1309,12 @@
         }
         days.innerHTML = rows.join('');
         $('results').hidden = false;
+        root.setAttribute('data-has-calendar','');
         $('show').textContent = t('update');
         selected = null;
         selectDay(today);
         updatePdfInfo();
+        if($('jump-dialog').open){updateJumpRange();validateJump(false);}
       }
       function refresh() {
         const nextToday = localToday();
@@ -1216,6 +1329,8 @@
           birth = null; end = null; selected = null;
           days.replaceChildren();
           $('results').hidden = true;
+          root.removeAttribute('data-has-calendar');
+          if($('jump-dialog').open)$('jump-dialog').close();
           $('show').textContent = t('show');
           showError('futureBirth');
         }
@@ -1278,6 +1393,68 @@
         refresh();
         days.focus({ preventScroll: true });
         selectDay(today, true);
+      });
+      const jumpDialog=$('jump-dialog'),jumpForm=$('jump-form'),jumpDate=$('jump-date'),jumpNumber=$('jump-number');
+      function jumpMode(){return jumpForm.elements['jump-mode'].value;}
+      function jumpParams(){
+        return birth===null?{}:{start:localizedDate(lang,birth),end:localizedDate(lang,end-1),count:fmt(lang,end-birth)};
+      }
+      function updateJumpRange(){
+        if(birth===null)return;
+        $('jump-range').textContent=t('jumpRange',jumpParams());
+        jumpDate.min=iso(birth);jumpDate.max=iso(end-1);
+        jumpNumber.max=String(end-birth);
+      }
+      function validateJump(required=true){
+        const mode=jumpMode(),input=mode==='number'?jumpNumber:jumpDate;
+        const result=resolveJump(mode,input.value,birth,end);
+        const error=result.error&&(required||input.value||input.validity.badInput)?result.error:null;
+        $('jump-error').hidden=!error;
+        $('jump-error').textContent=error?t(error,jumpParams()):'';
+        input.setAttribute('aria-invalid',String(Boolean(error)));
+        return result;
+      }
+      function syncJumpMode(){
+        const isNumber=jumpMode()==='number';
+        $('jump-date-field').hidden=isNumber;
+        $('jump-number-field').hidden=!isNumber;
+        jumpDate.disabled=isNumber;jumpNumber.disabled=!isNumber;
+        validateJump(false);
+      }
+      $('jump-day').addEventListener('click',()=>{
+        refresh();
+        if(birth===null)return;
+        updateJumpRange();
+        jumpDate.value=iso(selected??today);
+        jumpNumber.value=String((selected??today)-birth+1);
+        syncJumpMode();
+        jumpDialog.showModal();
+        (jumpMode()==='number'?jumpNumber:jumpDate).focus();
+      });
+      jumpForm.addEventListener('change',event=>{
+        if(event.target.name==='jump-mode')syncJumpMode();
+        else validateJump(false);
+      });
+      for(const field of [jumpDate,jumpNumber])field.addEventListener('input',()=>validateJump(false));
+      $('jump-cancel').addEventListener('click',()=>jumpDialog.close());
+      jumpForm.addEventListener('submit',event=>{
+        event.preventDefault();
+        refresh();
+        const result=validateJump();
+        if(result.error){(jumpMode()==='number'?jumpNumber:jumpDate).focus();return;}
+        jumpDialog.close();
+        days.focus({preventScroll:true});
+        selectDay(result.day,true);
+      });
+      $('open-help').addEventListener('click',()=>$('help-dialog').showModal());
+      $('reset-settings').addEventListener('click',()=>{
+        if(!window.confirm(t(standalone?'resetFileConfirm':'resetConfirm')))return;
+        if(!clearAppPreferences(profileStorage,[PROFILE_KEY,THEME_KEY,LANG_KEY])){
+          showError('resetFailed');return;
+        }
+        // Reload from defaults and the actual OS/browser preferences. Do not
+        // clear unrelated apps on the shared github.io origin.
+        window.location.reload();
       });
       const panel=$('export-panel'), highlight=$('export-today'), includeSummary=$('export-summary');
       $('open-export').addEventListener('click', () => {

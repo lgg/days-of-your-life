@@ -32,7 +32,7 @@ try {
       const bg=()=>page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
       const preference=()=>page.evaluate(()=>localStorage.getItem('days-of-your-life.theme'));
       const toggle=page.locator('#theme-toggle'),languageToggle=page.locator('#language-toggle');
-      assert.equal(await page.locator('.header-controls button').count(),2);
+      assert.equal(await page.locator('.header-controls button').count(),3);
       assert.equal(await bg(),'rgb(0, 0, 0)');
       assert.equal(await toggle.getAttribute('data-target'),'light');
       assert.equal(await languageToggle.getAttribute('data-target'),'ru');
@@ -133,6 +133,25 @@ try {
       await page.locator('#language-toggle[data-target="en"]').click();
       assert.equal(await page.locator('#winters-stat').isVisible(),false);
       assert.equal(await page.locator('.day.today').count(),1);
+      await page.locator('#open-help').click();
+      assert.equal(await page.locator('#help-dialog').isVisible(),true);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#help-dialog').isVisible(),false);
+      await page.locator('#jump-day').click();
+      await page.locator('#jump-date').fill('1990-01-01');
+      assert.equal(await page.locator('#jump-error').isVisible(),true);
+      await page.locator('#jump-date').fill('2030-01-10');
+      await page.locator('#jump-form button[type=submit]').click();
+      assert.equal(await page.locator('#jump-dialog').isVisible(),false);
+      assert.match(await page.locator('#day-detail').textContent(),/January 10, 2030/);
+      await page.locator('#jump-day').click();
+      await page.locator('input[name=jump-mode][value=number]').check();
+      await page.locator('#jump-number').fill(String(count+1));
+      assert.equal(await page.locator('#jump-error').isVisible(),true);
+      await page.locator('#jump-number').fill('7777');
+      await page.locator('#jump-form button[type=submit]').click();
+      assert.match(await page.locator('#day-detail').textContent(),/Day 7,777/);
+      await page.locator('#jump').click();
       await page.locator('#open-export').click();
       assert.equal(await page.locator('#export-today').isChecked(),false);
       async function download(id,extension) {
@@ -206,6 +225,19 @@ try {
         await page.locator('#theme-toggle[data-target="dark"]').click();
         await page.screenshot({path:fileURLToPath(new URL(name+'-dark.png',path))});
       }
+      await page.evaluate(()=>localStorage.setItem('unrelated-app','keep'));
+      page.once('dialog',dialog=>dialog.dismiss());
+      await page.locator('#reset-settings').click();
+      assert.equal(await page.locator('#reference-age').inputValue(),'100');
+      page.once('dialog',dialog=>dialog.accept());
+      await Promise.all([page.waitForNavigation(),page.locator('#reset-settings').click()]);
+      assert.equal(await page.locator('#birth-day').inputValue(),'');
+      assert.equal(await page.locator('#reference-age').inputValue(),'80');
+      assert.equal(await page.locator('#results').isVisible(),false);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated-app')),'keep');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.calendar')),null);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.theme')),null);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.language')),null);
       assert.deepEqual(errors,[]);
       console.log(name+': passed');
       await context.close();
