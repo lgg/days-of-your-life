@@ -53,13 +53,21 @@
     header, footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     header { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
     .brand { font-weight: 650; letter-spacing: -.025em; }
-    .theme { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+    .theme { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; }
+    .theme button { display: grid; place-items: center; width: 40px; min-height: 40px; padding: 0; border: 1px solid transparent; color: var(--muted); }
+    .theme button:hover { color: var(--fg); border-color: var(--line); }
+    .theme button[aria-pressed="true"] { color: var(--button-fg); background: var(--button-bg); border-color: var(--button-bg); }
+    .theme svg { width: 19px; height: 19px; display: block; }
+    h1, .intro, #birth-form, .summary, .detail, footer { text-align: center; }
     h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; letter-spacing: -.045em; margin: 44px 0 8px; font-weight: 650; }
     p { margin: 0; }
     .intro, .note { color: var(--muted); }
     .note { font-size: 13px; }
     form { margin: 24px 0 0; }
-    .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+    .fields { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 10px; }
+    .fields input { text-align: center; }
+    #reference-age { width: 94px; }
+    .reference-help { margin-top: 6px; }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
     input, select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
     input, button { min-height: 44px; padding: 9px 13px; }
@@ -74,7 +82,7 @@
     #error { color: var(--accent); margin: 10px 0 0; }
     .privacy { margin-top: 12px; }
     .results { margin-top: 34px; }
-    .summary { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; display: flex; gap: 24px 40px; flex-wrap: wrap; }
+    .summary { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; display: flex; justify-content: center; gap: 24px 40px; flex-wrap: wrap; }
     .stat { min-width: 115px; }
     .stat dt { font-size: 13px; color: var(--muted); }
     .stat dd { font-size: clamp(24px, 4vw, 34px); line-height: 1.2; margin: 5px 0 0; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
@@ -97,7 +105,7 @@
     .day:not(.outside) { cursor: pointer; }
     .day:not(.outside):hover, .day.selected { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
     .detail { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; min-height: 44px; font-size: 13px; }
-    footer { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 16px; color: var(--muted); font-size: 13px; justify-content: flex-start; }
+    footer { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 16px; color: var(--muted); font-size: 13px; justify-content: center; }
     a { color: inherit; text-underline-offset: 3px; }
     a:hover { color: var(--fg); }
     @media (max-width: 760px) {
@@ -110,6 +118,10 @@
       :root { --columns: 31; }
       .page { padding-inline: 12px; }
       .fields { gap: 8px; }
+      .fields .field { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; }
+      .fields .field input { width: 100%; min-width: 0; padding-inline: 5px; }
+      .fields .field:last-of-type { flex-basis: 100%; align-items: center; }
+      .fields .field:last-of-type input { width: 94px; }
       .primary { flex-basis: 100%; }
       .summary { gap: 18px 24px; }
     }
@@ -159,13 +171,17 @@
   <main class="page">
     <header>
       <span class="brand">Days of your life</span>
-      <label class="theme">Theme
-        <select id="theme" aria-label="Color theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
+      <div class="theme" role="group" aria-label="Color theme">
+        <button type="button" id="theme-light" data-mode="light" aria-label="Light theme" title="Light theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <button type="button" id="theme-dark" data-mode="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>
+        </button>
+        <button type="button" id="theme-system" data-mode="system" aria-label="Automatic system theme" title="Automatic system theme" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        </button>
+      </div>
     </header>
     <h1>One square. One day.</h1>
     <p class="intro">See the days you have lived and the days ahead, on a single calendar.</p>
@@ -174,9 +190,11 @@
         <label class="field">Day<input id="birth-day" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" required></label>
         <label class="field">Month<input id="birth-month" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="MM" required></label>
         <label class="field">Year<input id="birth-year" type="number" inputmode="numeric" min="1900" step="1" placeholder="YYYY" required></label>
+        <label class="field">Target age<input id="reference-age" type="number" inputmode="numeric" min="1" max="150" step="1" value="80" required aria-describedby="reference-help"></label>
         <button class="primary" id="show" type="submit">Show calendar</button>
       </div>
       <p id="error" role="alert" hidden></p>
+      <p class="note reference-help" id="reference-help">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
       <p class="note privacy">Your birth date stays in your browser. No account or tracking.</p>
     </form>
     <noscript><p>JavaScript is required to generate the calendar.</p></noscript>
@@ -184,7 +202,7 @@
       <dl class="summary" aria-live="polite">
         <div class="stat"><dt>Days lived</dt><dd id="lived">0</dd></div>
         <div class="stat"><dt>Days ahead</dt><dd id="ahead">0</dd></div>
-        <div class="stat"><dt>80-year reference</dt><dd id="progress">0%</dd></div>
+        <div class="stat"><dt id="reference-label">80-year reference</dt><dd id="progress">0%</dd></div>
       </dl>
       <div class="calendar-heading">
         <div><h2 id="calendar-title">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
@@ -229,7 +247,7 @@
         <span class="legend-today"><i class="key today" aria-hidden="true"></i>Today</span>
         <span><i class="key future" aria-hidden="true"></i>Ahead</span>
       </div>
-      <p class="note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
+      <p class="note" id="reference-note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
       <p class="note no-print" id="calendar-help">Select a day to see its date. With the calendar focused, use arrow keys to move between days.</p>
       <div id="days" class="calendar" tabindex="0" role="group" aria-label="Daily life calendar" aria-describedby="calendar-help day-detail"></div>
       <p class="detail" id="day-detail" aria-live="polite"></p>
@@ -243,6 +261,13 @@
   <script id="calendar-core">
     'use strict';
     const DAY_MS = 86400000;
+    const DEFAULT_REFERENCE_AGE = 80;
+    const MAX_REFERENCE_AGE = 150;
+    function parseReferenceAge(value) {
+      if (!/^\d+$/.test(String(value))) return null;
+      const age = Number(value);
+      return Number.isInteger(age) && age >= 1 && age <= MAX_REFERENCE_AGE ? age : null;
+    }
     function ordinal(year, month, day) {
       return Date.UTC(year, month - 1, day) / DAY_MS;
     }
@@ -261,15 +286,16 @@
       return date.getUTCFullYear() === y && date.getUTCMonth() + 1 === m &&
         date.getUTCDate() === d && result <= today ? result : null;
     }
-    function referenceEnd(birth) {
+    function referenceEnd(birth, age = DEFAULT_REFERENCE_AGE) {
+      if (parseReferenceAge(age) === null) throw new RangeError('Target age must be 1–150 whole years.');
       const date = new Date(birth * DAY_MS);
-      const year = date.getUTCFullYear() + 80;
+      const year = date.getUTCFullYear() + Number(age);
       const month = date.getUTCMonth() + 1;
       const day = Math.min(date.getUTCDate(), new Date(Date.UTC(year, month, 0)).getUTCDate());
       return ordinal(year, month, day);
     }
-    function calendarStats(birth, today) {
-      const reference = referenceEnd(birth);
+    function calendarStats(birth, today, age = DEFAULT_REFERENCE_AGE) {
+      const reference = referenceEnd(birth, age);
       return {
         lived: today - birth,
         ahead: Math.max(0, reference - today - 1),
@@ -286,8 +312,8 @@
       light: { bg: '#ffffff', fg: '#171717', muted: '#555555', past: '#343434', future: '#ffffff', border: '#999999', today: '#b52d34' },
       dark: { bg: '#000000', fg: '#f0f0f0', muted: '#aaaaaa', past: '#d3d3d3', future: '#111111', border: '#666666', today: '#ff7979' }
     };
-    function exportYears(birth, today) {
-      const end = calendarStats(birth, today).end;
+    function exportYears(birth, today, age = DEFAULT_REFERENCE_AGE) {
+      const end = calendarStats(birth, today, age).end;
       const firstYear = new Date(birth * DAY_MS).getUTCFullYear();
       const lastYear = new Date((end - 1) * DAY_MS).getUTCFullYear();
       return Array.from({length: lastYear - firstYear + 1}, (_, i) => {
@@ -303,7 +329,7 @@
       if (options.kind === 'image') {
         // Keep 2x PNGs within common mobile canvas limits, including per-axis limits.
         // Reflow whole years rather than reducing image resolution for older users.
-        const margin = 20, header = 78, gap = 18, pitch = 7;
+        const margin = 20, header = 78, gap = 18, pitch = count > 135 ? 6 : 7;
         for (let panels = 2; panels <= 3; panels++) {
           const rows = Math.ceil(count / panels);
           const width = 2 * margin + panels * (79 * pitch) + (panels - 1) * gap;
@@ -348,10 +374,11 @@
       return best;
     }
     function exportScene(birth, today, options = {}) {
-      const years = exportYears(birth, today);
+      const age = options.age ?? DEFAULT_REFERENCE_AGE;
+      const years = exportYears(birth, today, age);
       const plan = exportPlan(years.length, options);
       const palette = EXPORT_PALETTES[options.theme === 'dark' ? 'dark' : 'light'];
-      const stats = calendarStats(birth, today);
+      const stats = calendarStats(birth, today, age);
       const highlight = options.highlight === true;
       const includeSummary = options.summary !== false;
       const pages = [];
@@ -365,7 +392,7 @@
         if (includeSummary) {
           text(margin,margin+27,9,
             stats.lived.toLocaleString('en-US')+' days lived  /  '+stats.ahead.toLocaleString('en-US')+
-            ' days ahead  /  '+stats.progress.toFixed(1)+'% of 80-year reference',palette.muted);
+            ' days ahead  /  '+stats.progress.toFixed(1)+'% of '+age+'-year reference',palette.muted);
         }
         let lx=margin;
         for (const [label,state,advance] of [['Lived','past',49],['Today','today',51],['Ahead','future',50]]) {
@@ -374,7 +401,7 @@
           text(lx+11,margin+42,8,label,palette.muted);
           lx+=advance;
         }
-        text(margin,margin+55,8,'80-year reference, not a lifespan prediction.',palette.muted);
+        text(margin,margin+55,8,age+'-year reference, not a lifespan prediction.',palette.muted);
         if (plan.pages > 1) text(width-margin-48,margin+13,8,(pageIndex+1)+' / '+plan.pages,palette.muted);
         const slice = years.slice(pageIndex * panels * rows,(pageIndex+1)*panels*rows);
         const cell = pitch * .78, line = Math.min(.5,pitch*.12);
@@ -496,23 +523,26 @@
       const $ = id => document.getElementById(id);
       const root = document.documentElement;
       const days = $('days');
-      const theme = $('theme');
+      const themeModes = ['light', 'dark', 'system'];
+      const ageInput = $('reference-age');
       const fields = [$('birth-day'), $('birth-month'), $('birth-year')];
       const number = new Intl.NumberFormat('en');
-      let birth = null, today = localToday(), end = null, selected = null;
+      let birth = null, today = localToday(), end = null, selected = null, referenceAge = DEFAULT_REFERENCE_AGE;
       let downloadUrl = null, exportRequest = 0;
       // Save a small clean document template before any of the day cells exist.
       const exportTemplate = root.cloneNode(true);
-      theme.value = root.dataset.theme;
-      theme.addEventListener('change', () => {
-        root.dataset.theme = theme.value;
-        try { localStorage.setItem('days-of-your-life.theme', theme.value); } catch (_) {}
-      });
-      window.addEventListener('storage', event => {
-        if (event.key === 'days-of-your-life.theme' || event.key === null) {
-          const value = ['system', 'light', 'dark'].includes(event.newValue) ? event.newValue : 'system';
-          root.dataset.theme = theme.value = value;
+      function applyTheme(mode, persist = false) {
+        const value = themeModes.includes(mode) ? mode : 'system';
+        root.dataset.theme = value;
+        for (const name of themeModes) $('theme-' + name).setAttribute('aria-pressed', String(name === value));
+        if (persist) {
+          try { localStorage.setItem('days-of-your-life.theme', value); } catch (_) {}
         }
+      }
+      applyTheme(root.dataset.theme);
+      for (const mode of themeModes) $('theme-' + mode).addEventListener('click', () => applyTheme(mode, true));
+      window.addEventListener('storage', event => {
+        if (event.key === 'days-of-your-life.theme' || event.key === null) applyTheme(event.newValue);
       });
       function showError(message) {
         $('error').textContent = message;
@@ -536,9 +566,11 @@
         if (scroll) cell.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       function render() {
-        const stats = calendarStats(birth, today);
+        const stats = calendarStats(birth, today, referenceAge);
+        $('reference-label').textContent = referenceAge + '-year reference';
+        $('reference-note').textContent = 'The calendar uses a ' + referenceAge + '-year reference, not a prediction of lifespan.';
         end = stats.end;
-        $('calendar-birth').textContent = 'Birth date: ' + iso(birth);
+        $('calendar-birth').textContent = 'Birth date: ' + iso(birth) + ' · Target age: ' + referenceAge;
         $('lived').textContent = number.format(stats.lived);
         $('ahead').textContent = number.format(stats.ahead);
         $('progress').textContent = stats.progress.toFixed(1) + '%';
@@ -593,9 +625,16 @@
         const candidate = parseBirth(...fields.map(input => input.value), today);
         if (candidate === null) {
           showError('Enter a valid birth date from 1900 through today.' +
-            (birth === null ? '' : ' The calendar below still uses ' + iso(birth) + '.'));
+            (birth === null ? '' : ' The calendar below still uses ' + iso(birth) + ' and target age ' + referenceAge + '.'));
           const invalid = fields.find(input => !input.validity.valid);
           (invalid || fields[0]).focus();
+          return;
+        }
+        const age = parseReferenceAge(ageInput.value);
+        if (age === null) {
+          showError('Enter a target age from 1 to 150 whole years.' +
+            (birth === null ? '' : ' The calendar below still uses target age ' + referenceAge + '.'));
+          ageInput.focus();
           return;
         }
         showError('');
@@ -603,6 +642,8 @@
         clearDownload();
         exportStatus('');
         birth = candidate;
+        referenceAge = age;
+        ageInput.value = String(age);
         render();
       });
       days.addEventListener('click', event => {
@@ -670,7 +711,7 @@
       window.addEventListener('pagehide',event=>{if(!event.persisted)clearDownload();});
       function updatePdfInfo() {
         if(birth===null)return;
-        const plan=exportPlan(exportYears(birth,today).length,options('pdf'));
+        const plan=exportPlan(exportYears(birth,today,referenceAge).length,options('pdf'));
         const size=plan.pitch*.78*25.4/72;
         $('export-pdf-size').textContent=plan.pages+' '+(plan.pages===1?'page':'pages')+
           ' · '+size.toFixed(2)+' mm squares'+(size<1.2?' · Small print; choose multiple pages for easier marking.':'');
@@ -683,7 +724,7 @@
         el.hidden=!message;el.textContent=message;el.dataset.error=String(error);
       }
       function options(kind) {
-        return {kind,highlight:highlight.checked,summary:includeSummary.checked,
+        return {kind,age:referenceAge,highlight:highlight.checked,summary:includeSummary.checked,
           paper:$('export-paper').value,orientation:$('export-orientation').value,layout:$('export-layout').value,
           theme:kind==='pdf'?'light':$('export-theme').value==='current'?
             (getComputedStyle(root).colorScheme==='dark'?'dark':'light'):$('export-theme').value};
@@ -724,7 +765,9 @@
         try {
         const copy = exportTemplate.cloneNode(true);
         copy.dataset.birth = iso(birth);
-        copy.dataset.defaultTheme = theme.value;
+        copy.dataset.defaultTheme = root.dataset.theme;
+        copy.dataset.referenceAge = String(referenceAge);
+        copy.querySelector('#reference-age').setAttribute('value', String(referenceAge));
         copy.querySelector('#export-panel').hidden = true;
         copy.querySelector('#open-export').setAttribute('aria-expanded','false');
         copy.querySelector('#export-status').hidden = true;
@@ -743,6 +786,8 @@
         exportStatus('HTML ready. Use the download link if needed.');
         } catch(error) {exportStatus('Could not generate HTML. '+error.message,true);}
       });
+      referenceAge = parseReferenceAge(root.dataset.referenceAge) ?? DEFAULT_REFERENCE_AGE;
+      ageInput.value = String(referenceAge);
       if (root.dataset.birth) {
         const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(root.dataset.birth);
         if (match) {

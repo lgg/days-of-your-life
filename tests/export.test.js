@@ -112,3 +112,20 @@ test('download fallback remains present and standalone export uses clean templat
   assert.match(html,/const exportTemplate = root\.cloneNode\(true\)/);
   assert.match(html,/const copy = exportTemplate\.cloneNode\(true\)/);
 });
+
+test('custom target age is shared by PDF, SVG and PNG scene geometry', () => {
+  for(const age of [1,25,80,100,150]) {
+    const expected=calendarStats(birth,today,age).end-birth;
+    const years=exportYears(birth,today,age);
+    for(const kind of ['pdf','image']) {
+      const {pages,plan}=exportScene(birth,today,{kind,age,layout:'multi'});
+      assert.equal(pages.reduce((s,p)=>s+dayRects(p,false).length,0),expected);
+      assert.equal(pages.flatMap(p=>p.years).join(','),years.map(y=>y.year).join(','));
+      assert.ok(pages.every(p=>p.texts.some(t=>t.value.includes(age+'-year reference'))));
+      if(kind==='image') {
+        assert.ok(plan.width*2<=4096&&plan.height*2<=4096);
+        assert.ok(renderSvg(pages[0]).includes(age+'-year reference'));
+      } else assert.ok(renderPdf(pages).includes(age+'-year reference'));
+    }
+  }
+});
