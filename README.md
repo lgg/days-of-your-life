@@ -6,7 +6,7 @@ A minimalist, interactive calendar of your life. See the days you've lived and t
 
 [**Open the live app →**](https://lgg.github.io/days-of-your-life/)
 
-Version 2.6.0 · [MIT License](LICENSE) · English / Русский
+Version 2.6.1 · [MIT License](LICENSE) · English / Русский
 
 ## How it works
 
@@ -28,7 +28,7 @@ The target is a personal reference, not a prediction of lifespan.
 | **Local preferences** | Your last valid calendar and settings are restored automatically. No account or tracking. |
 | **Responsive & offline** | Designed for desktop and mobile; one self-contained HTML file, no build step or runtime dependencies. |
 
-The compact form keeps birth date, target age, sex and region together on desktop. The question-mark button opens explanations, privacy information and data sources. **Go to day** accepts a calendar date or a 1-based day number (birth date = day 1), rejects values outside the displayed calendar and highlights the selected square.
+The compact form keeps birth date, target age, sex and region together on desktop. The question-mark button opens explanations, privacy information and data sources. **Go to day** accepts a calendar date or a 1-based day number (birth date = day 1), shows both inputs without a mode switch, previews the matching day, rejects values outside the displayed calendar and highlights the selected square. If both inputs contain values, the last edited nonempty field takes precedence (invalid input is never silently ignored). The search state is remembered while the page is open, reset on reload or a different birth date, and never written to browser storage. Both dialogs support a close icon, Escape and clicking outside.
 
 ## Export & print
 
