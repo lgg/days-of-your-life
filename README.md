@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.1-555555" alt="Version 2.6.1"></a>
+    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.2-555555" alt="Version 2.6.2"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007ec6" alt="MIT license"></a>
     <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/platform-browser-555555" alt="Browser"></a>
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -87,7 +87,7 @@ All static exports include the complete calendar, not just the visible area. Sta
 <details>
 <summary>Export details</summary>
 
-Non-Latin PDF labels use high-resolution text masks; the day squares remain vector graphics. For exceptionally large images, choose SVG. If an automatic download is blocked, use the displayed download link.
+Non-Latin PDF labels use high-resolution text masks; the day squares remain vector graphics. For exceptionally large images, choose SVG. If an automatic download is blocked, use the displayed download link. Changing export settings clears the previous download to prevent accidental reuse.
 
 </details>
 

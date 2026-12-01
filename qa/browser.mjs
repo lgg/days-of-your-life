@@ -3,10 +3,10 @@
 // npm run test:browser
 import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { mkdtemp } from 'node:fs/promises';
 
@@ -190,7 +190,9 @@ try {
       assert.ok(pdf.data.toString('ascii',0,8).startsWith('%PDF-1.4'));
       assert.ok(!pdf.data.includes(Buffer.from('(Today)')));
       assert.ok(pdf.data.includes(Buffer.from('100-year reference')));
+      assert.equal(await page.locator('#export-download').isVisible(),true);
       await page.locator('#export-format').selectOption('svg');
+      assert.equal(await page.locator('#export-download').isVisible(),false);
       const svg=await download('#export-image','.svg');
       assert.ok(svg.data.toString().startsWith('<svg'));
       assert.ok(!svg.data.includes(Buffer.from('#ff7979')));
@@ -220,7 +222,7 @@ try {
       assert.ok(saved.data.includes(Buffer.from('data-birth="2000-02-29"')));
       const offline=await context.newPage();
       offline.on('pageerror',error=>errors.push(String(error)));
-      await offline.goto('file://'+saved.path);
+      await offline.goto(pathToFileURL(saved.path).href);
       assert.equal(await offline.locator('[data-day]').count(),count);
       assert.equal(await offline.locator('#reference-age').inputValue(),'100');
       assert.equal(await offline.locator('#benchmark-sex').inputValue(),'female');
@@ -232,6 +234,8 @@ try {
         await page.setViewportSize({width,height:900});
         const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
         assert.equal(overflow,false,'horizontal overflow at '+width);
+        assert.equal(await page.locator('#birth-year').evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.getBoundingClientRect().width+1),true);
+        assert.equal(await page.locator('#reference-age').evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.getBoundingClientRect().width+1),true);
       }
       await page.emulateMedia({media:'print'});
       assert.equal(await page.locator('.day.today').evaluate(el=>getComputedStyle(el).backgroundColor),
@@ -244,8 +248,10 @@ try {
         const path=new URL('../qa/screenshots/',import.meta.url);
         await mkdir(fileURLToPath(path),{recursive:true});
         await page.locator('#theme-toggle[data-target="light"]').click();
+        await page.evaluate(()=>scrollTo(0,0));
         await page.screenshot({path:fileURLToPath(new URL(name+'-light.png',path))});
         await page.locator('#theme-toggle[data-target="dark"]').click();
+        await page.evaluate(()=>scrollTo(0,0));
         await page.screenshot({path:fileURLToPath(new URL(name+'-dark.png',path))});
       }
       await page.evaluate(()=>localStorage.setItem('unrelated-app','keep'));
@@ -266,4 +272,4 @@ try {
       await context.close();
     } finally {await browser.close();}
   }
-} finally {await new Promise(resolve=>server.close(resolve));}
+} finally {await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}
