@@ -1,0 +1,78 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+const source = id => html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'))[1];
+const context = vm.createContext({});
+vm.runInContext(source('i18n-core') + source('calendar-core') + source('export-core'), context);
+const { ordinal,calendarStats,ageInYears,countWinters,initialLanguage,languageCode,fmt,tr,pageCount,exportScene,renderSvg,renderPdf } = context;
+test('browser language, saved preference, offline fallback and regional locale normalization',()=>{
+  assert.equal(languageCode('ru-RU'),'ru');
+  assert.equal(languageCode('EN-us'),'en');
+  assert.equal(languageCode('constructor'),null);
+  assert.equal(initialLanguage(null,['ru-RU']),'ru');
+  assert.equal(initialLanguage('en',['ru']),'en');
+  assert.equal(initialLanguage(null,['fr','ru']),'ru');
+  assert.equal(initialLanguage('invalid',['fr']),'en');
+  assert.equal(initialLanguage(null,['en'],'ru'),'ru');
+});
+test('all static translation keys exist in each registered language',()=>{
+  const keys=[...html.matchAll(/data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"/g)].map(m=>m[1]);
+  for(const key of keys)for(const lang of ['en','ru'])assert.ok(tr(lang,key)!==key);
+  assert.equal(fmt('ru',29.9,1),'29,9');
+  assert.equal(fmt('en',29.9,1),'29.9');
+  assert.equal(pageCount('ru',1),'1 страница');
+  assert.equal(pageCount('ru',2),'2 страницы');
+  assert.equal(pageCount('ru',5),'5 страниц');
+  assert.equal(tr('ru','reference',{age:100}),'Ориентир: 100 лет');
+  assert.equal(tr('ru','reference',{age:1}),'Ориентир: 1 год');
+  assert.equal(tr('ru','reference',{age:32}),'Ориентир: 32 года');
+});
+test('decimal age uses actual birthday intervals, including leap-day birthdays',()=>{
+  const birth=ordinal(2000,2,29);
+  assert.equal(ageInYears(birth,ordinal(2001,2,28)),1);
+  assert.equal(ageInYears(birth,ordinal(2004,2,29)),4);
+  assert.equal(ageInYears(birth,birth),0);
+  const stats=calendarStats(birth,ordinal(2026,12,1),80);
+  assert.ok(Math.abs(stats.yearsLived+stats.yearsAhead-80)<1e-8);
+  assert.equal(calendarStats(birth,ordinal(2026,12,1),1).yearsAhead,0);
+});
+test('winter count is the number of December 1 dates in [today,target)',()=>{
+  assert.equal(countWinters(ordinal(2026,12,1),ordinal(2036,12,1)),10);
+  assert.equal(countWinters(ordinal(2026,12,2),ordinal(2036,12,1)),9);
+  assert.equal(countWinters(ordinal(2026,11,30),ordinal(2026,12,1)),0);
+  assert.equal(countWinters(ordinal(2026,11,30),ordinal(2026,12,2)),1);
+  assert.equal(countWinters(ordinal(2026,12,1),ordinal(2026,12,1)),0);
+  assert.equal(countWinters(ordinal(2026,12,1),ordinal(2025,12,1)),0);
+});
+test('localized export scenes show years in both languages and winters only in Russian',()=>{
+  for(const lang of ['en','ru'])for(const kind of ['pdf','image']){
+    const birth=ordinal(1997,2,27),today=ordinal(2026,12,1);
+    const {pages}=exportScene(birth,today,{lang,kind,age:100,layout:'multi'});
+    for(const page of pages){
+      assert.ok(page.texts.some(t=>t.value.includes(tr(lang,'yearsLived'))));
+      assert.ok(page.texts.some(t=>t.value.includes(tr(lang,'yearsAhead'))));
+      assert.equal(page.texts.some(t=>t.value.includes(tr(lang,'winters'))),lang==='ru');
+      assert.ok(page.texts.some(t=>t.value.includes(tr(lang,'reference',{age:100}))));
+      assert.ok(renderSvg(page).includes(tr(lang,'brand')));
+    }
+    const without=exportScene(birth,today,{lang,kind,summary:false}).pages[0];
+    assert.ok(!without.texts.some(t=>t.value.includes(tr(lang,'yearsLived'))));
+  }
+});
+test('Russian PDF uses Unicode ActualText and masks while retaining vector day squares',()=>{
+  const birth=ordinal(2000,2,29),today=ordinal(2026,12,1);
+  const fakeCanvas=()=>({width:0,height:0,getContext(){
+    return {measureText:value=>({width:value.length*25,actualBoundingBoxAscent:40,actualBoundingBoxDescent:10}),
+      fillText(){},getImageData:(x,y,w,h)=>({data:new Uint8Array(w*h*4).fill(255)})};
+  }});
+  const pages=exportScene(birth,today,{lang:'ru',kind:'pdf'}).pages;
+  const pdf=renderPdf(pages,fakeCanvas);
+  assert.match(pdf,/\/ActualText <FEFF[0-9a-f]+>/);
+  assert.match(pdf,/\/IM true \/BPC 1/);
+  assert.match(pdf,/\d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? re/);
+  assert.ok(!pdf.includes('(????'));
+  const offset=Number(/startxref\n(\d+)/.exec(pdf)[1]);
+  assert.equal(pdf.slice(offset,offset+4),'xref');
+});

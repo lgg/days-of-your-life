@@ -8,6 +8,8 @@ A minimal calendar where each square represents one day of your life.
 
 - Enter your birth date to see lived days, today, and future days on a configurable reference calendar (target age defaults to 80; accepts 1–150 years) — not a lifespan prediction.
 - Two theme icons: light and true-black dark. The system theme is used automatically on every visit until you explicitly click either icon; that choice is saved locally. Clearing site data restores automatic detection.
+- English and Russian, automatically selected from browser language until manually changed. Language choices are saved locally; additional languages can be added to the locale registry; the flag controls become a dropdown when more than two languages are registered.
+- Days and years lived/remaining (one decimal place for years), plus remaining winter starts in Russian (December 1, inclusive of today, before the target birthday).
 - Responsive layout, day details, keyboard navigation, and a shortcut to today.
 - No account, analytics, network requests for calendar generation, or runtime dependencies.
 
@@ -25,7 +27,7 @@ Open **Export** after generating a calendar.
 | HTML | Standalone interactive offline calendar; date markers update automatically |
 | Print | Browser printing, with paper settings controlled by the print dialog |
 
-**Highlight today** is off by default for PDF, PNG, SVG and Print. Today becomes an empty square, so printed calendars can be marked by hand without a permanently red day. Enable it if you want the red marker in a snapshot. Statistics are optional for static exports. PDFs use an ink-friendly white background; image exports follow the selected image theme. The PDF controls show the page count and physical square size before downloading. If the automatic download is blocked, use the visible download link. For exceptionally large images, use SVG.
+**Highlight today** is off by default for PDF, PNG, SVG and Print. Today becomes an empty square, so printed calendars can be marked by hand without a permanently red day. Enable it if you want the red marker in a snapshot. Statistics are optional for static exports. All exports follow the selected language. PDF day squares remain vector; non-Latin PDF labels use high-resolution browser-rendered text masks. PDFs use an ink-friendly white background; image exports follow the selected image theme. The PDF controls show the page count and physical square size before downloading. If the automatic download is blocked, use the visible download link. For exceptionally large images, use SVG.
 
 ## Run locally
 
