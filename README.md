@@ -1,29 +1,37 @@
-Days of life
-===
+# Days of your life
 
-## About:
+A minimal calendar where each square represents one day of your life.
 
-* It's a simple visualization for days of your life
-* [Demo could be found here](https://lgg.github.io/days-of-your-life/)
-![Screenshot](https://raw.githubusercontent.com/lgg/days-of-your-life/gh-pages/screenshot.png)
+[Open the live demo](https://lgg.github.io/days-of-your-life/)
 
-## Usage:
-* You can always use [demo page](https://lgg.github.io/days-of-your-life/)
-* Or you can copy this repository and set you birth date in main.js/user_date object(change year, month, day), then you will need to rebuild the project(`npm install && gulp build`)
-* Also you can download generated .html file and host it anywhere you like
-* Off course you can print pages and mark lived days by yourself
+## Features
 
-## ToDo:
-* Todos in code
-* optimize loading
-* fix on small screens
-* fix on mobiles
-* test on tablets
-* add favicon
+- Enter your birth date to see lived days, today, and future days on an 80-year reference calendar (not a lifespan prediction).
+- Light, true-black dark, and system themes; your theme preference is remembered.
+- Responsive layout, day details, keyboard navigation, and a shortcut to today.
+- Save a self-contained HTML copy that works offline and recalculates the calendar as time passes.
+- Print-friendly calendar.
+- No account, analytics, network requests for calendar generation, or runtime dependencies.
 
-## Copyrights
-* License: MIT
-* Author: [littleguga](https://github.com/littleguga/)
-* Thanks to [rndme](https://github.com/rndme/) for his [downloadjs library](https://github.com/rndme/download)
-* Original idea: [dexif](https://github.com/dexif/YourLife)
-* Inspired by: [36 by Vadim Makishvili](https://www.youtube.com/watch?v=xPPCzryZK44)
+## Run locally
+
+Open `index.html` in your browser. No build step or installation is required.
+
+To run the calendar logic tests using Node.js 18 or newer:
+
+```sh
+npm test
+```
+
+## Remaining work
+
+- [ ] Verify on physical iOS and Android phones and tablets, including printing and HTML downloads.
+- [ ] Update the project screenshot with the new interface.
+
+## Credits
+
+MIT license · [lgg](https://github.com/lgg)
+
+Original idea: [dexif/YourLife](https://github.com/dexif/YourLife).
+Inspired by [36 by Vadim Makishvili](https://www.youtube.com/watch?v=xPPCzryZK44).
+Thanks to [rndme/download](https://github.com/rndme/download), used by the original version.
