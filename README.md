@@ -18,12 +18,12 @@ Open **Export** after generating a calendar.
 | Format | Options |
 | --- | --- |
 | PDF | Vector output, A4/A3, portrait/landscape, single-page overview or larger multi-page layout |
-| PNG | Full calendar at 2× resolution, current/light/dark theme |
+| PNG | Full calendar at 2× resolution, mobile-safe layout, current/light/dark theme |
 | SVG | Scalable full-calendar image, current/light/dark theme |
 | HTML | Standalone interactive offline calendar; date markers update automatically |
 | Print | Browser printing, with paper settings controlled by the print dialog |
 
-**Highlight today** is off by default for PDF, PNG, SVG and Print. Today becomes an empty square, so printed calendars can be marked by hand without a permanently red day. Enable it if you want the red marker in a snapshot. Statistics are optional for static exports. PDFs use an ink-friendly white background; image exports follow the selected image theme.
+**Highlight today** is off by default for PDF, PNG, SVG and Print. Today becomes an empty square, so printed calendars can be marked by hand without a permanently red day. Enable it if you want the red marker in a snapshot. Statistics are optional for static exports. PDFs use an ink-friendly white background; image exports follow the selected image theme. The PDF controls show the page count and physical square size before downloading. If the automatic download is blocked, use the visible download link. For exceptionally large images, use SVG.
 
 ## Run locally
 
@@ -34,6 +34,16 @@ To run the calendar and export logic tests using Node.js 18 or newer:
 ```sh
 npm test
 ```
+
+Optional browser QA (Chromium, Firefox and WebKit; no runtime dependency):
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium firefox webkit
+npm run test:browser
+```
+
+Set `BROWSER=chromium` to run a single engine and `SCREENSHOTS=1` to save local screenshots in `qa/screenshots/`.
 
 ## Remaining verification
 
