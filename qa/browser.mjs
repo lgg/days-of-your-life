@@ -24,7 +24,7 @@ try {
   for(const name of requested) {
     const browser=await engines[name].launch({headless:true});
     try {
-      const context=await browser.newContext({viewport:{width:1280,height:900},colorScheme:'dark',acceptDownloads:true});
+      const context=await browser.newContext({viewport:{width:1280,height:900},colorScheme:'dark',locale:'en-US',acceptDownloads:true});
       const page=await context.newPage();
       const errors=[];
       page.on('pageerror',error=>errors.push(String(error)));
@@ -79,6 +79,15 @@ try {
       const count=await page.locator('[data-day]').count();
       assert.ok(count>=36523&&count<=36525);
       assert.equal(await page.locator('#reference-label').textContent(),'100-year reference');
+      assert.match(await page.locator('#years-lived').textContent(),/^\d+\.\d$/);
+      assert.equal(await page.locator('#winters-stat').isVisible(),false);
+      await page.locator('#lang-ru').click();
+      assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+      assert.match(await page.locator('#years-lived').textContent(),/^\d+,\d$/);
+      assert.equal(await page.locator('#winters-stat').isVisible(),true);
+      assert.equal(await page.locator('[data-day]').count(),count);
+      await page.locator('#lang-en').click();
+      assert.equal(await page.locator('#winters-stat').isVisible(),false);
       assert.equal(await page.locator('.day.today').count(),1);
       await page.locator('#open-export').click();
       assert.equal(await page.locator('#export-today').isChecked(),false);
@@ -108,6 +117,17 @@ try {
       const png=await download('#export-image','.png');
       assert.equal(png.data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
       assert.ok(png.data.readUInt32BE(16)<=4096&&png.data.readUInt32BE(20)<=4096);
+      await page.locator('#lang-ru').click();
+      const ruPdf=await download('#export-pdf','.pdf');
+      assert.ok(ruPdf.data.includes(Buffer.from('/ActualText <FEFF')));
+      await page.locator('#export-format').selectOption('svg');
+      const ruSvg=await download('#export-image','.svg');
+      assert.ok(ruSvg.data.toString().includes('Зим осталось'));
+      assert.ok(ruSvg.data.toString().includes('Дни твоей жизни'));
+      await page.locator('#export-format').selectOption('png');
+      const ruPng=await download('#export-image','.png');
+      assert.equal(ruPng.data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+      await page.locator('#lang-en').click();
       const saved=await download('#save','.html');
       assert.ok(saved.data.includes(Buffer.from('data-birth="2000-02-29"')));
       const offline=await context.newPage();

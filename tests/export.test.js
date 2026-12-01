@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
 const source = id => html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'))[1];
 const context = vm.createContext({});
-vm.runInContext(source('calendar-core') + source('export-core'), context);
+vm.runInContext(source('i18n-core') + source('calendar-core') + source('export-core'), context);
 const { ordinal, calendarStats, exportYears, exportState, exportPlan, exportScene, renderSvg, renderPdf, renderPng } = context;
 const birth = ordinal(2000, 2, 29), today = ordinal(2026, 12, 1);
 const dayRects = (page, highlight) => page.rects.slice(highlight ? 4 : 3);
@@ -49,7 +49,7 @@ test('SVG themes, optional legend and summary', () => {
     assert.equal(page.rects[0].fill,theme==='dark'?'#000000':'#ffffff');
     assert.equal(dayRects(page,highlight).filter(r=>r.fill===accent).length,highlight?1:0);
     assert.equal(page.texts.some(t=>t.value==='Today'),highlight);
-    assert.equal(page.texts.some(t=>t.value.includes('days lived')),false);
+    assert.equal(page.texts.some(t=>t.value.toLowerCase().includes('days lived')),false);
     const svg=renderSvg(page);
     assert.equal(svg.includes(accent),highlight);
     assert.ok(svg.startsWith('<svg')&&svg.endsWith('</svg>'));

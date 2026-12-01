@@ -52,6 +52,234 @@
       syncButtons();
     }
   </script>
+  <script id="i18n-core">
+    const LANG_KEY = 'days-of-your-life.language';
+    // Add languages here. More than two automatically use a dropdown.
+    const LOCALES = {
+      "en": {
+        "name": "English",
+        "flag": "🇺🇸",
+        "intl": "en-US",
+        "winter": false,
+        "pages": {
+          "one": "page",
+          "other": "pages"
+        },
+        "messages": {
+          "brand": "Days of your life",
+          "title": "One square. One day.",
+          "intro": "See the days you have lived and the days ahead, on a single calendar.",
+          "day": "Day",
+          "month": "Month",
+          "year": "Year",
+          "age": "Target age",
+          "show": "Show calendar",
+          "update": "Update calendar",
+          "ageHelp": "Target age in years (1–150). This is a reference, not a lifespan prediction.",
+          "privacy": "Your birth date stays in your browser. No account or tracking.",
+          "noscript": "JavaScript is required to generate the calendar.",
+          "daysLived": "Days lived",
+          "daysAhead": "Days ahead",
+          "yearsLived": "Years lived",
+          "yearsAhead": "Years ahead",
+          "winters": "Winters ahead",
+          "winterHelp": "Winter starts on December 1; counts starts from today until the target birthday.",
+          "reference": "{age}-year reference",
+          "calendar": "Your calendar",
+          "birthInfo": "Birth date: {date} · Target age: {age}",
+          "jump": "Go to today",
+          "export": "Export",
+          "exportIntro": "Export the full calendar. All files are generated on your device.",
+          "highlight": "Highlight today",
+          "includeStats": "Include statistics",
+          "exportHelp": "When highlighting is off, today is an empty square, ready to be marked by hand. Single-page PDF fits the full calendar; use multiple pages for larger squares.",
+          "pdf": "PDF for printing",
+          "paper": "Paper",
+          "orientation": "Orientation",
+          "portrait": "Portrait",
+          "landscape": "Landscape",
+          "layout": "Layout",
+          "single": "Single page",
+          "multi": "Multiple pages",
+          "exportPdf": "Export PDF",
+          "image": "Image",
+          "format": "Format",
+          "png": "PNG (2×)",
+          "svg": "SVG (vector)",
+          "theme": "Theme",
+          "current": "Current",
+          "light": "Light",
+          "dark": "Dark",
+          "lightTheme": "Light theme",
+          "darkTheme": "Dark theme",
+          "colorTheme": "Color theme",
+          "language": "Language",
+          "exportImage": "Export image",
+          "other": "Other formats",
+          "save": "Save HTML",
+          "print": "Print",
+          "htmlHelp": "HTML remains interactive; today's marker updates automatically.",
+          "download": "Download {file}",
+          "downloadDefault": "Download generated file",
+          "lived": "Lived",
+          "today": "Today",
+          "ahead": "Ahead",
+          "referenceNote": "The calendar uses a {age}-year reference, not a prediction of lifespan.",
+          "referenceShort": "{age}-year reference, not a lifespan prediction.",
+          "calendarHelp": "Select a day to see its date. With the calendar focused, use arrow keys to move between days.",
+          "calendarAria": "Daily life calendar",
+          "source": "Source on GitHub",
+          "original": "Original idea",
+          "inspired": "Inspired by 36",
+          "badBirth": "Enter a valid birth date from 1900 through today.",
+          "oldCalendar": " The calendar below still uses {date} and target age {age}.",
+          "badAge": "Enter a target age from 1 to 150 whole years.",
+          "oldAge": " The calendar below still uses target age {age}.",
+          "futureBirth": "The selected birth date is after today.",
+          "pdfSize": "{pages} · {size} mm squares",
+          "smallPrint": " · Small print; choose multiple pages for easier marking.",
+          "ready": "{format} ready. Use the download link if needed.",
+          "pdfReady": "PDF ready ({pages}). Use the download link if needed.",
+          "failed": "Could not generate {format}.",
+          "pngLimit": "Image exceeds the safe PNG size. Choose SVG instead.",
+          "datePlaceholderDay": "DD",
+          "datePlaceholderMonth": "MM",
+          "datePlaceholderYear": "YYYY",
+          "description": "A simple calendar of the days of your life."
+        }
+      },
+      "ru": {
+        "name": "Русский",
+        "flag": "🇷🇺",
+        "intl": "ru-RU",
+        "winter": true,
+        "pages": {
+          "one": "страница",
+          "few": "страницы",
+          "many": "страниц",
+          "other": "страницы"
+        },
+        "messages": {
+          "brand": "Дни твоей жизни",
+          "title": "Один квадрат. Один день.",
+          "intro": "Посмотри на прожитые и оставшиеся дни в одном календаре.",
+          "day": "День",
+          "month": "Месяц",
+          "year": "Год",
+          "age": "Целевой возраст",
+          "show": "Показать календарь",
+          "update": "Обновить календарь",
+          "ageHelp": "Целевой возраст в годах (1–150). Это ориентир, а не прогноз продолжительности жизни.",
+          "privacy": "Дата рождения остаётся в браузере. Без регистрации и отслеживания.",
+          "noscript": "Для создания календаря требуется JavaScript.",
+          "daysLived": "Дней прожито",
+          "daysAhead": "Дней осталось",
+          "yearsLived": "Лет прожито",
+          "yearsAhead": "Лет осталось",
+          "winters": "Зим осталось",
+          "winterHelp": "Количество начал зимы (1 декабря) от сегодняшнего дня до целевого дня рождения.",
+          "reference": "Ориентир: {age} {ageUnit}",
+          "calendar": "Твой календарь",
+          "birthInfo": "Дата рождения: {date} · Целевой возраст: {age}",
+          "jump": "К сегодняшнему дню",
+          "export": "Экспорт",
+          "exportIntro": "Экспорт всего календаря. Все файлы создаются на твоём устройстве.",
+          "highlight": "Выделять сегодняшний день",
+          "includeStats": "Включить статистику",
+          "exportHelp": "Без подсветки сегодняшний день остаётся пустым, чтобы закрасить его вручную. Одностраничный PDF вмещает весь календарь; для крупных квадратов выбери несколько страниц.",
+          "pdf": "PDF для печати",
+          "paper": "Бумага",
+          "orientation": "Ориентация",
+          "portrait": "Книжная",
+          "landscape": "Альбомная",
+          "layout": "Размещение",
+          "single": "Одна страница",
+          "multi": "Несколько страниц",
+          "exportPdf": "Скачать PDF",
+          "image": "Изображение",
+          "format": "Формат",
+          "png": "PNG (2×)",
+          "svg": "SVG (вектор)",
+          "theme": "Тема",
+          "current": "Текущая",
+          "light": "Светлая",
+          "dark": "Тёмная",
+          "lightTheme": "Светлая тема",
+          "darkTheme": "Тёмная тема",
+          "colorTheme": "Цветовая тема",
+          "language": "Язык",
+          "exportImage": "Скачать изображение",
+          "other": "Другие форматы",
+          "save": "Скачать HTML",
+          "print": "Печать",
+          "htmlHelp": "HTML остаётся интерактивным; текущий день обновляется автоматически.",
+          "download": "Скачать {file}",
+          "downloadDefault": "Скачать созданный файл",
+          "lived": "Прожито",
+          "today": "Сегодня",
+          "ahead": "Впереди",
+          "referenceNote": "Календарь использует ориентир в {age} {ageUnit}, а не прогноз продолжительности жизни.",
+          "referenceShort": "Ориентир: {age} {ageUnit}, не прогноз продолжительности жизни.",
+          "calendarHelp": "Выбери день, чтобы увидеть его дату. Для навигации по календарю используй клавиши со стрелками.",
+          "calendarAria": "Календарь дней жизни",
+          "source": "Исходный код на GitHub",
+          "original": "Оригинальная идея",
+          "inspired": "Вдохновлено «36»",
+          "badBirth": "Введи корректную дату рождения с 1900 года по сегодняшний день.",
+          "oldCalendar": " Календарь ниже по-прежнему использует дату {date} и целевой возраст {age}.",
+          "badAge": "Введи целевой возраст от 1 до 150 целых лет.",
+          "oldAge": " Календарь ниже по-прежнему использует целевой возраст {age}.",
+          "futureBirth": "Выбранная дата рождения позже сегодняшнего дня.",
+          "pdfSize": "{pages} · размер квадрата {size} мм",
+          "smallPrint": " · Мелкая печать; выбери несколько страниц для удобной разметки.",
+          "ready": "{format} готов. При необходимости воспользуйся ссылкой для скачивания.",
+          "pdfReady": "PDF готов ({pages}). При необходимости воспользуйся ссылкой для скачивания.",
+          "failed": "Не удалось создать {format}.",
+          "pngLimit": "Изображение превышает безопасный размер PNG. Выбери SVG.",
+          "datePlaceholderDay": "ДД",
+          "datePlaceholderMonth": "ММ",
+          "datePlaceholderYear": "ГГГГ",
+          "description": "Простой календарь дней твоей жизни."
+        }
+      }
+    };
+    function languageCode(value) {
+      const code=String(value||'').toLowerCase().split(/[-_]/)[0];
+      return Object.prototype.hasOwnProperty.call(LOCALES,code)?code:null;
+    }
+    function initialLanguage(saved,preferred=[],fallback=null) {
+      return languageCode(saved)||languageCode(fallback)||preferred.map(languageCode).find(Boolean)||'en';
+    }
+    function readLanguage() {
+      let saved=null;
+      try {saved=localStorage.getItem(LANG_KEY);} catch (_) {}
+      return initialLanguage(saved, navigator.languages?.length?navigator.languages:[navigator.language], document.documentElement.dataset.language);
+    }
+    function tr(lang,key,params={}) {
+      const locale=LOCALES[languageCode(lang)||'en'];
+      const value=locale.messages[key]??LOCALES.en.messages[key]??key;
+      if(params.age!==undefined && languageCode(lang)==='ru') {
+        const plural=new Intl.PluralRules('ru-RU').select(Number(params.age));
+        params={...params,ageUnit:plural==='one'?'год':plural==='few'?'года':'лет'};
+      }
+      return value.replace(/\{(\w+)\}/g,(_,name)=>String(params[name]??''));
+    }
+    const numberFormats=new Map();
+    function fmt(lang,value,digits=0) {
+      const code=languageCode(lang)||'en', key=code+':'+digits;
+      if(!numberFormats.has(key))numberFormats.set(key,new Intl.NumberFormat(LOCALES[code].intl,{minimumFractionDigits:digits,maximumFractionDigits:digits}));
+      return numberFormats.get(key).format(value);
+    }
+    function pageCount(lang,value) {
+      const locale=LOCALES[languageCode(lang)||'en'];
+      const plural=new Intl.PluralRules(locale.intl).select(value);
+      return fmt(lang,value)+' '+(locale.pages[plural]||locale.pages.other);
+    }
+    function localizedDate(lang,day,full=false) {
+      return new Intl.DateTimeFormat(LOCALES[languageCode(lang)||'en'].intl,
+        {timeZone:'UTC',year:'numeric',month:full?'long':'2-digit',day:'2-digit'}).format(new Date(day*86400000));
+    }
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -89,6 +317,17 @@
     .theme button:hover { color: var(--fg); border-color: var(--line); }
     .theme button[aria-pressed="true"] { color: var(--button-fg); background: var(--button-bg); border-color: var(--button-bg); }
     .theme svg { width: 19px; height: 19px; display: block; }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .language { position: relative; display: flex; gap: 3px; align-items: center; }
+    .language button, .language summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+    .language button[aria-pressed="true"] { border-color: var(--muted); background: var(--line); }
+    .flag { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+    .flag-svg { width: 24px; height: 16px; display: block; }
+    .language-menu { position: absolute; z-index: 3; right: 0; top: 100%; padding: 5px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; min-width: max-content; }
+    .language-menu button { width: 100%; justify-content: flex-start; }
+    .summary .stat { flex: 1 1 130px; max-width: 175px; min-width: 105px; }
+    .summary { column-gap: 18px !important; }
+    @media (max-width: 420px) { .summary .stat { flex-basis: 110px; } }
     h1, .intro, #birth-form, .summary, .detail, footer { text-align: center; }
     h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; letter-spacing: -.045em; margin: 44px 0 8px; font-weight: 650; }
     p { margin: 0; }
@@ -201,89 +440,95 @@
 <body>
   <main class="page">
     <header>
-      <span class="brand">Days of your life</span>
-      <div class="theme" role="group" aria-label="Color theme">
-        <button type="button" id="theme-light" data-mode="light" aria-label="Light theme" title="Light theme" aria-pressed="false">
+      <span class="brand" data-i18n="brand">Days of your life</span>
+      <div class="header-controls">
+      <div id="language-controls" class="language" role="group" aria-label="Language"></div>
+      <div class="theme" role="group" data-i18n-aria="colorTheme" aria-label="Color theme">
+        <button type="button" id="theme-light" data-mode="light" aria-label="Light theme" title="Light theme" data-i18n-aria="lightTheme" data-i18n-title="lightTheme" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
-        <button type="button" id="theme-dark" data-mode="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false">
+        <button type="button" id="theme-dark" data-mode="dark" aria-label="Dark theme" title="Dark theme" data-i18n-aria="darkTheme" data-i18n-title="darkTheme" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>
         </button>
       </div>
+      </div>
     </header>
-    <h1>One square. One day.</h1>
-    <p class="intro">See the days you have lived and the days ahead, on a single calendar.</p>
+    <h1 data-i18n="title">One square. One day.</h1>
+    <p class="intro" data-i18n="intro">See the days you have lived and the days ahead, on a single calendar.</p>
     <form id="birth-form" class="no-print" novalidate>
       <div class="fields">
-        <label class="field">Day<input id="birth-day" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" required></label>
-        <label class="field">Month<input id="birth-month" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="MM" required></label>
-        <label class="field">Year<input id="birth-year" type="number" inputmode="numeric" min="1900" step="1" placeholder="YYYY" required></label>
-        <label class="field">Target age<input id="reference-age" type="number" inputmode="numeric" min="1" max="150" step="1" value="80" required aria-describedby="reference-help"></label>
+        <label class="field"><span data-i18n="day">Day</span><input id="birth-day" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" data-i18n-placeholder="datePlaceholderDay" required></label>
+        <label class="field"><span data-i18n="month">Month</span><input id="birth-month" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="MM" data-i18n-placeholder="datePlaceholderMonth" required></label>
+        <label class="field"><span data-i18n="year">Year</span><input id="birth-year" type="number" inputmode="numeric" min="1900" step="1" placeholder="YYYY" data-i18n-placeholder="datePlaceholderYear" required></label>
+        <label class="field"><span data-i18n="age">Target age</span><input id="reference-age" type="number" inputmode="numeric" min="1" max="150" step="1" value="80" required aria-describedby="reference-help"></label>
         <button class="primary" id="show" type="submit">Show calendar</button>
       </div>
       <p id="error" role="alert" hidden></p>
-      <p class="note reference-help" id="reference-help">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
-      <p class="note privacy">Your birth date stays in your browser. No account or tracking.</p>
+      <p class="note reference-help" id="reference-help" data-i18n="ageHelp">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
+      <p class="note privacy" data-i18n="privacy">Your birth date stays in your browser. No account or tracking.</p>
     </form>
-    <noscript><p>JavaScript is required to generate the calendar.</p></noscript>
+    <noscript><p data-i18n="noscript">JavaScript is required to generate the calendar.</p></noscript>
     <section id="results" class="results" hidden aria-labelledby="calendar-title">
       <dl class="summary" aria-live="polite">
-        <div class="stat"><dt>Days lived</dt><dd id="lived">0</dd></div>
-        <div class="stat"><dt>Days ahead</dt><dd id="ahead">0</dd></div>
+        <div class="stat"><dt data-i18n="daysLived">Days lived</dt><dd id="lived">0</dd></div>
+        <div class="stat"><dt data-i18n="daysAhead">Days ahead</dt><dd id="ahead">0</dd></div>
+        <div class="stat"><dt data-i18n="yearsLived">Years lived</dt><dd id="years-lived">0.0</dd></div>
+        <div class="stat"><dt data-i18n="yearsAhead">Years ahead</dt><dd id="years-ahead">0.0</dd></div>
+        <div class="stat" id="winters-stat" hidden><dt data-i18n="winters" data-i18n-title="winterHelp" title="Winter starts on December 1">Winters ahead</dt><dd id="winters-ahead">0</dd></div>
         <div class="stat"><dt id="reference-label">80-year reference</dt><dd id="progress">0%</dd></div>
       </dl>
       <div class="calendar-heading">
-        <div><h2 id="calendar-title">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
+        <div><h2 id="calendar-title" data-i18n="calendar">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
         <div class="actions no-print">
-          <button type="button" id="jump">Go to today</button>
-          <button type="button" id="open-export" aria-expanded="false" aria-controls="export-panel">Export</button>
+          <button type="button" id="jump" data-i18n="jump">Go to today</button>
+          <button type="button" id="open-export" aria-expanded="false" aria-controls="export-panel" data-i18n="export">Export</button>
         </div>
       </div>
 
-      <section id="export-panel" class="export-panel no-print" hidden aria-label="Export options">
-        <p class="note">Export the full calendar. All files are generated on your device.</p>
+      <section id="export-panel" class="export-panel no-print" hidden aria-label="Export" data-i18n-aria="export">
+        <p class="note" data-i18n="exportIntro">Export the full calendar. All files are generated on your device.</p>
         <div class="export-options">
-          <label class="export-check"><input type="checkbox" id="export-today">Highlight today</label>
-          <label class="export-check"><input type="checkbox" id="export-summary" checked>Include statistics</label>
+          <label class="export-check"><input type="checkbox" id="export-today"><span data-i18n="highlight">Highlight today</span></label>
+          <label class="export-check"><input type="checkbox" id="export-summary" checked><span data-i18n="includeStats">Include statistics</span></label>
         </div>
-        <p class="note">When highlighting is off, today is an empty square, ready to be marked by hand. Single-page PDF fits the full calendar; use multiple pages for larger squares.</p>
+        <p class="note" data-i18n="exportHelp">When highlighting is off, today is an empty square, ready to be marked by hand. Single-page PDF fits the full calendar; use multiple pages for larger squares.</p>
         <div class="export-group">
-          <h3>PDF for printing</h3>
-          <label class="field">Paper<select id="export-paper"><option>A4</option><option>A3</option></select></label>
-          <label class="field">Orientation<select id="export-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-          <label class="field">Layout<select id="export-layout"><option value="single">Single page</option><option value="multi">Multiple pages</option></select></label>
-          <button type="button" id="export-pdf">Export PDF</button>
+          <h3 data-i18n="pdf">PDF for printing</h3>
+          <label class="field"><span data-i18n="paper">Paper</span><select id="export-paper"><option>A4</option><option>A3</option></select></label>
+          <label class="field"><span data-i18n="orientation">Orientation</span><select id="export-orientation"><option value="portrait" data-i18n="portrait">Portrait</option><option value="landscape" data-i18n="landscape">Landscape</option></select></label>
+          <label class="field"><span data-i18n="layout">Layout</span><select id="export-layout"><option value="single" data-i18n="single">Single page</option><option value="multi" data-i18n="multi">Multiple pages</option></select></label>
+          <button type="button" id="export-pdf" data-i18n="exportPdf">Export PDF</button>
           <p class="note" id="export-pdf-size" aria-live="polite"></p>
         </div>
         <div class="export-group">
-          <h3>Image</h3>
-          <label class="field">Format<select id="export-format"><option value="png">PNG (2×)</option><option value="svg">SVG (vector)</option></select></label>
-          <label class="field">Theme<select id="export-theme"><option value="current">Current</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-          <button type="button" id="export-image">Export image</button>
+          <h3 data-i18n="image">Image</h3>
+          <label class="field"><span data-i18n="format">Format</span><select id="export-format"><option value="png" data-i18n="png">PNG (2×)</option><option value="svg" data-i18n="svg">SVG (vector)</option></select></label>
+          <label class="field"><span data-i18n="theme">Theme</span><select id="export-theme"><option value="current" data-i18n="current">Current</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></label>
+          <button type="button" id="export-image" data-i18n="exportImage">Export image</button>
         </div>
         <div class="export-group">
-          <h3>Other formats</h3>
-          <button type="button" id="save">Save HTML</button>
-          <button type="button" id="print">Print</button>
-          <span class="note">HTML remains interactive; today's marker updates automatically.</span>
+          <h3 data-i18n="other">Other formats</h3>
+          <button type="button" id="save" data-i18n="save">Save HTML</button>
+          <button type="button" id="print" data-i18n="print">Print</button>
+          <span class="note" data-i18n="htmlHelp">HTML remains interactive; today's marker updates automatically.</span>
         </div>
         <p class="note" id="export-status" role="status" hidden></p>
-        <a id="export-download" class="note" target="_blank" rel="noopener" hidden>Download generated file</a>
+        <a id="export-download" class="note" target="_blank" rel="noopener" hidden data-i18n="downloadDefault">Download generated file</a>
       </section>
       <div class="legend">
-        <span><i class="key past" aria-hidden="true"></i>Lived</span>
-        <span class="legend-today"><i class="key today" aria-hidden="true"></i>Today</span>
-        <span><i class="key future" aria-hidden="true"></i>Ahead</span>
+        <span><i class="key past" aria-hidden="true"></i><span data-i18n="lived">Lived</span></span>
+        <span class="legend-today"><i class="key today" aria-hidden="true"></i><span data-i18n="today">Today</span></span>
+        <span><i class="key future" aria-hidden="true"></i><span data-i18n="ahead">Ahead</span></span>
       </div>
       <p class="note" id="reference-note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
-      <p class="note no-print" id="calendar-help">Select a day to see its date. With the calendar focused, use arrow keys to move between days.</p>
-      <div id="days" class="calendar" tabindex="0" role="group" aria-label="Daily life calendar" aria-describedby="calendar-help day-detail"></div>
+      <p class="note no-print" id="calendar-help" data-i18n="calendarHelp">Select a day to see its date. With the calendar focused, use arrow keys to move between days.</p>
+      <div id="days" class="calendar" tabindex="0" role="group" aria-label="Daily life calendar" data-i18n-aria="calendarAria" aria-describedby="calendar-help day-detail"></div>
       <p class="detail" id="day-detail" aria-live="polite"></p>
     </section>
     <footer>
-      <a href="https://github.com/lgg/days-of-your-life">Source on GitHub</a>
-      <a href="https://github.com/dexif/YourLife">Original idea</a>
-      <a href="https://www.youtube.com/watch?v=xPPCzryZK44">Inspired by 36</a>
+      <a href="https://github.com/lgg/days-of-your-life" data-i18n="source">Source on GitHub</a>
+      <a href="https://github.com/dexif/YourLife" data-i18n="original">Original idea</a>
+      <a href="https://www.youtube.com/watch?v=xPPCzryZK44" data-i18n="inspired">Inspired by 36</a>
     </footer>
   </main>
   <script id="calendar-core">
@@ -322,9 +567,30 @@
       const day = Math.min(date.getUTCDate(), new Date(Date.UTC(year, month, 0)).getUTCDate());
       return ordinal(year, month, day);
     }
+    function birthdayInYear(birth, year) {
+      const date=new Date(birth*DAY_MS), month=date.getUTCMonth()+1;
+      return ordinal(year,month,Math.min(date.getUTCDate(),new Date(Date.UTC(year,month,0)).getUTCDate()));
+    }
+    function ageInYears(birth,today) {
+      const birthYear=new Date(birth*DAY_MS).getUTCFullYear();
+      let year=new Date(today*DAY_MS).getUTCFullYear();
+      if(today<birthdayInYear(birth,year))year--;
+      const last=birthdayInYear(birth,year),next=birthdayInYear(birth,year+1);
+      return year-birthYear+(today-last)/(next-last);
+    }
+    function countWinters(today,reference) {
+      if(reference<=today)return 0;
+      let year=new Date(today*DAY_MS).getUTCFullYear();
+      if(ordinal(year,12,1)<today)year++;
+      let count=0;
+      while(ordinal(year,12,1)<reference){count++;year++;}
+      return count;
+    }
     function calendarStats(birth, today, age = DEFAULT_REFERENCE_AGE) {
       const reference = referenceEnd(birth, age);
+      const yearsLived=ageInYears(birth,today);
       return {
+        yearsLived, yearsAhead:Math.max(0,age-yearsLived), wintersAhead:countWinters(today,reference),
         lived: today - birth,
         ahead: Math.max(0, reference - today - 1),
         progress: (today - birth) / (reference - birth) * 100,
@@ -357,7 +623,7 @@
       if (options.kind === 'image') {
         // Keep 2x PNGs within common mobile canvas limits, including per-axis limits.
         // Reflow whole years rather than reducing image resolution for older users.
-        const margin = 20, header = 78, gap = 18, pitch = count > 135 ? 6 : 7;
+        const margin = 20, header = 86, gap = 18, pitch = count > 135 ? 6 : 7;
         for (let panels = 2; panels <= 3; panels++) {
           const rows = Math.ceil(count / panels);
           const width = 2 * margin + panels * (79 * pitch) + (panels - 1) * gap;
@@ -375,7 +641,7 @@
       const mm = options.paper === 'A3' ? [297, 420] : [210, 297];
       if (options.orientation === 'landscape') mm.reverse();
       const [width, height] = mm.map(v => v * 72 / 25.4);
-      const margin = 30, header = 66, gap = 12;
+      const margin = 30, header = 80, gap = 12;
       const availableWidth = width - 2 * margin, availableHeight = height - 2 * margin - header;
       let best = null;
       for (let panels = 1; panels <= Math.min(count, 5); panels++) {
@@ -402,6 +668,7 @@
       return best;
     }
     function exportScene(birth, today, options = {}) {
+      const lang=languageCode(options.lang)||'en';
       const age = options.age ?? DEFAULT_REFERENCE_AGE;
       const years = exportYears(birth, today, age);
       const plan = exportPlan(years.length, options);
@@ -416,20 +683,23 @@
         const text = (x,y,size,value,color=palette.fg) => texts.push({x,y,size,value,color});
         const {margin,header,panels,rows,pitch,gap,width,height} = plan;
         rect(0,0,width,height,palette.bg);
-        text(margin,margin+13,14,'Days of your life');
+        text(margin,margin+13,14,tr(lang,'brand'));
         if (includeSummary) {
-          text(margin,margin+27,9,
-            stats.lived.toLocaleString('en-US')+' days lived  /  '+stats.ahead.toLocaleString('en-US')+
-            ' days ahead  /  '+stats.progress.toFixed(1)+'% of '+age+'-year reference',palette.muted);
+          const pair=(key,value,digits=0)=>tr(lang,key)+': '+fmt(lang,value,digits);
+          const days=lang==='en'?fmt(lang,stats.lived)+' days lived  /  '+fmt(lang,stats.ahead)+' days ahead':
+            pair('daysLived',stats.lived)+'  /  '+pair('daysAhead',stats.ahead);
+          text(margin,margin+27,9,days+'  /  '+fmt(lang,stats.progress,1)+'%  ·  '+tr(lang,'reference',{age}),palette.muted);
+          text(margin,margin+39,9,pair('yearsLived',stats.yearsLived,1)+'  /  '+pair('yearsAhead',stats.yearsAhead,1)+
+            (LOCALES[lang].winter?'  /  '+pair('winters',stats.wintersAhead):''),palette.muted);
         }
         let lx=margin;
-        for (const [label,state,advance] of [['Lived','past',49],['Today','today',51],['Ahead','future',50]]) {
+        for (const [key,state,advance] of [['lived','past',68],['today','today',62],['ahead','future',65]]) {
           if (state==='today' && !highlight) continue;
-          rect(lx,margin+36,7,7,palette[state],state==='future'?palette.border:null,0.6);
-          text(lx+11,margin+42,8,label,palette.muted);
+          rect(lx,margin+48,7,7,palette[state],state==='future'?palette.border:null,0.6);
+          text(lx+11,margin+54,8,tr(lang,key),palette.muted);
           lx+=advance;
         }
-        text(margin,margin+55,8,age+'-year reference, not a lifespan prediction.',palette.muted);
+        text(margin,margin+67,8,tr(lang,'referenceShort',{age}),palette.muted);
         if (plan.pages > 1) text(width-margin-48,margin+13,8,(pageIndex+1)+' / '+plan.pages,palette.muted);
         const slice = years.slice(pageIndex * panels * rows,(pageIndex+1)*panels*rows);
         const cell = pitch * .78, line = Math.min(.5,pitch*.12);
@@ -444,7 +714,7 @@
               cell,cell,palette[state],state==='future'?palette.border:null,line);
           }
         });
-        pages.push({width,height,rects,texts,years:slice.map(y=>y.year)});
+        pages.push({width,height,rects,texts,lang,years:slice.map(y=>y.year)});
       }
       return {pages,plan};
     }
@@ -455,8 +725,8 @@
     function renderSvg(page) {
       const n=exportNumber;
       return '<svg xmlns="http://www.w3.org/2000/svg" width="'+n(page.width)+'" height="'+n(page.height)+
-        '" viewBox="0 0 '+n(page.width)+' '+n(page.height)+'" role="img" aria-label="Days of your life calendar">'+
-        '<title>Days of your life</title>'+
+        '" viewBox="0 0 '+n(page.width)+' '+n(page.height)+'" role="img" xml:lang="'+(page.lang||'en')+'" aria-label="'+escapeXml(tr(page.lang,'calendarAria'))+'">'+
+        '<title>'+escapeXml(tr(page.lang,'brand'))+'</title>'+
         page.rects.map(r=>'<rect x="'+n(r.x)+'" y="'+n(r.y)+'" width="'+n(r.w)+'" height="'+n(r.h)+
           '" fill="'+r.fill+'"'+(r.stroke?' stroke="'+r.stroke+'" stroke-width="'+n(r.line)+'"':'')+'/>').join('')+
         page.texts.map(t=>'<text x="'+n(t.x)+'" y="'+n(t.y)+'" font-size="'+n(t.size)+
@@ -468,7 +738,30 @@
     function pdfText(value) {
       return String(value).replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\$&');
     }
-    function pdfStream(page) {
+    function unicodePdfLabel(t,page,createCanvas) {
+      const canvas=createCanvas(), scale=8, pad=2;
+      let ctx=canvas.getContext('2d',{willReadFrequently:true});
+      if(!ctx)throw Error('Canvas is unavailable');
+      const font=t.size*scale+'px Arial, Helvetica, sans-serif';
+      ctx.font=font;
+      const metrics=ctx.measureText(t.value);
+      const left=Math.ceil(Math.max(0,metrics.actualBoundingBoxLeft||0))+pad;
+      const ascent=Math.ceil(metrics.actualBoundingBoxAscent||t.size*scale)+pad;
+      const descent=Math.ceil(metrics.actualBoundingBoxDescent||t.size*scale*.3)+pad;
+      const w=Math.ceil(left+Math.max(metrics.width,metrics.actualBoundingBoxRight||0)+pad),h=ascent+descent;
+      canvas.width=w;canvas.height=h;
+      ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.font=font;ctx.fillStyle='#000';ctx.textBaseline='alphabetic';ctx.fillText(t.value,left,ascent);
+      const data=ctx.getImageData(0,0,w,h).data;
+      const stride=Math.ceil(w/8),bytes=new Uint8Array(stride*h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=110)bytes[y*stride+(x>>3)]|=128>>(x&7);
+      canvas.width=canvas.height=0;
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      const actual='FEFF'+Array.from(t.value,c=>Array.from({length:c.length},(_,i)=>c.charCodeAt(i).toString(16).padStart(4,'0')).join('')).join('');
+      const n=exportNumber;
+      return '/Span << /ActualText <'+actual+'> >> BDC\nq '+pdfColor(t.color)+' rg '+n(w/scale)+' 0 0 '+n(h/scale)+' '+n(t.x-left/scale)+' '+n(page.height-t.y-descent/scale)+' cm\nBI /W '+w+' /H '+h+' /IM true /BPC 1 /D [1 0] /F /ASCIIHexDecode ID\n'+hex+'>\nEI\nQ\nEMC';
+    }
+    function pdfStream(page,createCanvas) {
       const n=exportNumber, ops=[];
       // Batch rectangles by fill/stroke to reduce file size. Day squares do not overlap.
       const background=page.rects[0];
@@ -489,11 +782,17 @@
         }
       }
       for(const t of page.texts) {
-        ops.push('BT /F1 '+n(t.size)+' Tf '+pdfColor(t.color)+' rg 1 0 0 1 '+n(t.x)+' '+n(page.height-t.y)+' Tm ('+pdfText(t.value)+') Tj ET');
+        // WinAnsi cannot represent Cyrillic; keep English text native and use
+        // a high-resolution text mask only for unsupported characters.
+        const value=t.value.replace(/\u00a0|\u202f/g,' ').replace(/ · /g,' / ');
+        if(/[^\x20-\x7e]/.test(value)) {
+          if(!createCanvas)throw Error('Unicode PDF text requires a canvas');
+          ops.push(unicodePdfLabel({...t,value},page,createCanvas));
+        } else ops.push('BT /F1 '+n(t.size)+' Tf '+pdfColor(t.color)+' rg 1 0 0 1 '+n(t.x)+' '+n(page.height-t.y)+' Tm ('+pdfText(value)+') Tj ET');
       }
       return ops.join('\n')+'\n';
     }
-    function renderPdf(pages) {
+    function renderPdf(pages,createCanvas=typeof document==='undefined'?null:()=>document.createElement('canvas')) {
       if(!pages.length)throw Error('Empty PDF');
       // PDF uses only ASCII; string lengths equal byte offsets.
       const objects=['<< /Type /Catalog /Pages 2 0 R >>','',
@@ -502,7 +801,7 @@
       for(const page of pages) {
         const pageId=objects.length+1, streamId=pageId+1;
         kids.push(pageId+' 0 R');
-        const stream=pdfStream(page);
+        const stream=pdfStream(page,createCanvas);
         objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+exportNumber(page.width)+' '+exportNumber(page.height)+
           '] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamId+' 0 R >>',
           '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
@@ -554,22 +853,78 @@
       const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
       const ageInput = $('reference-age');
       const fields = [$('birth-day'), $('birth-month'), $('birth-year')];
-      const number = new Intl.NumberFormat('en');
+      let lang = readLanguage();
+      const t=(key,params)=>tr(lang,key,params);
+      const number={format:value=>fmt(lang,value)};
+      let errorMessage=null;
       let birth = null, today = localToday(), end = null, selected = null, referenceAge = DEFAULT_REFERENCE_AGE;
       let downloadUrl = null, exportRequest = 0;
       // Save a small clean document template before any of the day cells exist.
       const exportTemplate = root.cloneNode(true);
       bindThemeControls(root, $('theme-light'), $('theme-dark'), themeMedia);
-      function showError(message) {
-        $('error').textContent = message;
-        $('error').hidden = !message;
+      function showError(key,extra=null) {
+        errorMessage=key?{key,extra}:null;
+        $('error').textContent = key?t(key)+(extra?t(extra,{date:birth===null?'':iso(birth),age:referenceAge}):''):'';
+        $('error').hidden = !key;
+      }
+      function makeFlag(code) {
+        const locale=LOCALES[code];
+        const node=document.createElement('span');node.className='flag';node.setAttribute('aria-hidden','true');
+        // Windows often displays regional-indicator letters rather than flag emoji.
+        // Inline SVG fallback keeps both flags recognizable without external assets.
+        if(/Windows/i.test(navigator.userAgent||'') && (code==='en'||code==='ru')) {
+          const svg=code==='ru'?'<svg class="flag-svg" viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#1645a6" d="M0 6.67h30v13.33H0z"/><path fill="#d52b1e" d="M0 13.33h30V20H0z"/></svg>':
+            '<svg class="flag-svg" viewBox="0 0 38 20"><path fill="#fff" d="M0 0h38v20H0z"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h38M0 3.85h38M0 6.93h38M0 10.01h38M0 13.09h38M0 16.17h38M0 19.25h38"/><path fill="#3c3b6e" d="M0 0h16v10.78H0z"/><g fill="#fff"><circle cx="3" cy="3" r=".7"/><circle cx="8" cy="3" r=".7"/><circle cx="13" cy="3" r=".7"/><circle cx="5.5" cy="5.5" r=".7"/><circle cx="10.5" cy="5.5" r=".7"/><circle cx="3" cy="8" r=".7"/><circle cx="8" cy="8" r=".7"/><circle cx="13" cy="8" r=".7"/></g></svg>';
+          node.innerHTML=svg;
+        } else node.textContent=locale.flag;
+        return node;
+      }
+      function renderLanguageControls() {
+        const host=$('language-controls'), codes=Object.keys(LOCALES);
+        host.replaceChildren();host.setAttribute('aria-label',t('language'));
+        const makeButton=(code,showName)=>{
+          const button=document.createElement('button');button.type='button';button.id='lang-'+code;
+          button.title=LOCALES[code].name;button.setAttribute('aria-label',LOCALES[code].name);
+          button.setAttribute('aria-pressed',String(code===lang));button.append(makeFlag(code));
+          if(showName)button.append(document.createTextNode(LOCALES[code].name));
+          button.addEventListener('click',()=>{
+            setLanguage(code,true);
+            if(codes.length<=2)$('lang-'+code)?.focus();
+            else host.querySelector('summary')?.focus();
+          });
+          return button;
+        };
+        if(codes.length<=2)codes.forEach(code=>host.append(makeButton(code,false)));
+        else {
+          const details=document.createElement('details'),summary=document.createElement('summary'),menu=document.createElement('div');
+          summary.setAttribute('aria-label',t('language')+': '+LOCALES[lang].name);summary.append(makeFlag(lang));
+          menu.className='language-menu';codes.forEach(code=>menu.append(makeButton(code,true)));
+          details.append(summary,menu);host.append(details);
+        }
+      }
+      function setLanguage(code,persist=false) {
+        lang=languageCode(code)||'en';root.lang=lang;
+        if(persist)try {localStorage.setItem(LANG_KEY,lang);} catch (_) {}
+        document.title=t('brand');
+        const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=t('description');
+        const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=t('brand');
+        const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.content=t('description');
+        for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);
+        for(const [suffix,attribute] of [['aria','aria-label'],['title','title'],['placeholder','placeholder']]){
+          for(const el of document.querySelectorAll('[data-i18n-'+suffix+']'))el.setAttribute(attribute,t(el.getAttribute('data-i18n-'+suffix)));
+        }
+        $('show').textContent=t(birth===null?'show':'update');
+        $('winters-stat').hidden=!LOCALES[lang].winter;
+        renderLanguageControls();
+        if(errorMessage)showError(errorMessage.key,errorMessage.extra);
+        if(birth!==null){
+          exportRequest++;clearDownload();exportStatus('');
+          const keep=selected;render();if(keep!==null)selectDay(keep);
+        }
       }
       function describe(day) {
-        const date = new Date(day * DAY_MS).toLocaleDateString('en', {
-          timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric'
-        });
-        return date + ' · Day ' + number.format(day - birth + 1) + ' · ' +
-          (day < today ? 'Lived' : day === today ? 'Today' : 'Ahead');
+        return localizedDate(lang,day,true)+' · '+t('day')+' '+number.format(day-birth+1)+' · '+
+          t(day<today?'lived':day===today?'today':'ahead');
       }
       function selectDay(day, scroll = false) {
         if (birth === null || day < birth || day >= end) return;
@@ -583,13 +938,16 @@
       }
       function render() {
         const stats = calendarStats(birth, today, referenceAge);
-        $('reference-label').textContent = referenceAge + '-year reference';
-        $('reference-note').textContent = 'The calendar uses a ' + referenceAge + '-year reference, not a prediction of lifespan.';
+        $('reference-label').textContent = t('reference',{age:referenceAge});
+        $('reference-note').textContent = t('referenceNote',{age:referenceAge});
+        $('years-lived').textContent=fmt(lang,stats.yearsLived,1);
+        $('years-ahead').textContent=fmt(lang,stats.yearsAhead,1);
+        $('winters-ahead').textContent=fmt(lang,stats.wintersAhead);
         end = stats.end;
-        $('calendar-birth').textContent = 'Birth date: ' + iso(birth) + ' · Target age: ' + referenceAge;
+        $('calendar-birth').textContent = t('birthInfo',{date:localizedDate(lang,birth),age:referenceAge});
         $('lived').textContent = number.format(stats.lived);
         $('ahead').textContent = number.format(stats.ahead);
-        $('progress').textContent = stats.progress.toFixed(1) + '%';
+        $('progress').textContent = fmt(lang,stats.progress,1) + '%';
         const firstYear = new Date(birth * DAY_MS).getUTCFullYear();
         const lastYear = new Date((end - 1) * DAY_MS).getUTCFullYear();
         const currentYear = new Date(today * DAY_MS).getUTCFullYear();
@@ -602,7 +960,7 @@
               cells.push('<span class="day outside"></span>');
             } else {
               const state = day < today ? 'past' : day === today ? 'today' : 'future';
-              const label = iso(day) + ' · Day ' + (day - birth + 1);
+              const label = escapeXml(iso(day)+' · '+t('day')+' '+number.format(day-birth+1));
               cells.push('<span class="day ' + state + '" data-day="' + day + '" title="' + label + '"></span>');
             }
           }
@@ -612,7 +970,7 @@
         }
         days.innerHTML = rows.join('');
         $('results').hidden = false;
-        $('show').textContent = 'Update calendar';
+        $('show').textContent = t('update');
         selected = null;
         selectDay(today);
         updatePdfInfo();
@@ -630,8 +988,8 @@
           birth = null; end = null; selected = null;
           days.replaceChildren();
           $('results').hidden = true;
-          $('show').textContent = 'Show calendar';
-          showError('The selected birth date is after today.');
+          $('show').textContent = t('show');
+          showError('futureBirth');
         }
       }
       $('birth-year').max = new Date(today * DAY_MS).getUTCFullYear();
@@ -640,16 +998,14 @@
         refresh();
         const candidate = parseBirth(...fields.map(input => input.value), today);
         if (candidate === null) {
-          showError('Enter a valid birth date from 1900 through today.' +
-            (birth === null ? '' : ' The calendar below still uses ' + iso(birth) + ' and target age ' + referenceAge + '.'));
+          showError('badBirth',birth===null?null:'oldCalendar');
           const invalid = fields.find(input => !input.validity.valid);
           (invalid || fields[0]).focus();
           return;
         }
         const age = parseReferenceAge(ageInput.value);
         if (age === null) {
-          showError('Enter a target age from 1 to 150 whole years.' +
-            (birth === null ? '' : ' The calendar below still uses target age ' + referenceAge + '.'));
+          showError('badAge',birth===null?null:'oldAge');
           ageInput.focus();
           return;
         }
@@ -718,7 +1074,7 @@
         const link=$('export-download');
         link.href=downloadUrl;
         link.download=filename;
-        link.textContent='Download '+filename;
+        link.textContent=t('download',{file:filename});
         link.hidden=false;
         // The visible link remains usable if an asynchronous automatic
         // download is blocked by Safari or another browser.
@@ -729,8 +1085,7 @@
         if(birth===null)return;
         const plan=exportPlan(exportYears(birth,today,referenceAge).length,options('pdf'));
         const size=plan.pitch*.78*25.4/72;
-        $('export-pdf-size').textContent=plan.pages+' '+(plan.pages===1?'page':'pages')+
-          ' · '+size.toFixed(2)+' mm squares'+(size<1.2?' · Small print; choose multiple pages for easier marking.':'');
+        $('export-pdf-size').textContent=t('pdfSize',{pages:pageCount(lang,plan.pages),size:fmt(lang,size,2)})+(size<1.2?t('smallPrint'):'');
       }
       for(const id of ['export-paper','export-orientation','export-layout']) {
         $(id).addEventListener('change',updatePdfInfo);
@@ -740,7 +1095,7 @@
         el.hidden=!message;el.textContent=message;el.dataset.error=String(error);
       }
       function options(kind) {
-        return {kind,age:referenceAge,highlight:highlight.checked,summary:includeSummary.checked,
+        return {kind,lang,age:referenceAge,highlight:highlight.checked,summary:includeSummary.checked,
           paper:$('export-paper').value,orientation:$('export-orientation').value,layout:$('export-layout').value,
           theme:kind==='pdf'?'light':$('export-theme').value==='current'?
             (getComputedStyle(root).colorScheme==='dark'?'dark':'light'):$('export-theme').value};
@@ -753,8 +1108,8 @@
           exportRequest++;
           const scene=exportScene(birth,today,options('pdf'));
           downloadFile(new Blob([renderPdf(scene.pages)],{type:'application/pdf'}),'days-of-your-life.pdf');
-          exportStatus('PDF ready ('+scene.pages.length+' '+(scene.pages.length===1?'page':'pages')+'). Use the download link if needed.');
-        } catch(error) {exportStatus('Could not generate PDF. '+error.message,true);}
+          exportStatus(t('pdfReady',{pages:pageCount(lang,scene.pages.length)}));
+        } catch(error) {exportStatus(t('failed',{format:'PDF'}),true);}
       });
       $('export-image').addEventListener('click',async()=>{
         if(birth===null)return;
@@ -770,8 +1125,8 @@
             await renderPng(page,document.createElement('canvas'));
           if(request!==exportRequest||birth!==snapshotBirth||today!==snapshotToday)return;
           downloadFile(blob,'days-of-your-life.'+format);
-          exportStatus(format.toUpperCase()+' ready. Use the download link if needed.');
-        } catch(error) {if(request===exportRequest)exportStatus('Could not generate image. '+error.message,true);}
+          exportStatus(t('ready',{format:format.toUpperCase()}));
+        } catch(error) {if(request===exportRequest)exportStatus(t('failed',{format:t('image')})+(error.message.includes('Choose SVG')?' '+t('pngLimit'):''),true);}
         finally {button.disabled=false;}
       });
       $('save').addEventListener('click', () => {
@@ -785,6 +1140,8 @@
         delete copy.dataset.defaultTheme;
         delete copy.dataset.theme;
         copy.dataset.referenceAge = String(referenceAge);
+        copy.dataset.language = lang;
+        copy.lang=lang;
         copy.querySelector('#reference-age').setAttribute('value', String(referenceAge));
         copy.querySelector('#export-panel').hidden = true;
         copy.querySelector('#open-export').setAttribute('aria-expanded','false');
@@ -801,9 +1158,11 @@
         copy.querySelector('#export-download').removeAttribute('download');
         const blob = new Blob(['<!doctype html>\n' + copy.outerHTML], { type: 'text/html;charset=utf-8' });
         downloadFile(blob,'days-of-your-life.html');
-        exportStatus('HTML ready. Use the download link if needed.');
-        } catch(error) {exportStatus('Could not generate HTML. '+error.message,true);}
+        exportStatus(t('ready',{format:'HTML'}));
+        } catch(error) {exportStatus(t('failed',{format:'HTML'}),true);}
       });
+      setLanguage(lang);
+      window.addEventListener('storage',event=>{if(event.key===LANG_KEY||event.key===null){const next=readLanguage();if(next!==lang)setLanguage(next);}});
       referenceAge = parseReferenceAge(root.dataset.referenceAge) ?? DEFAULT_REFERENCE_AGE;
       ageInput.value = String(referenceAge);
       if (root.dataset.birth) {
