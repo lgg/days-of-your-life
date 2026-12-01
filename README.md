@@ -23,10 +23,14 @@ To run the calendar logic tests using Node.js 18 or newer:
 npm test
 ```
 
-## Remaining work
+## Roadmap
 
-- [ ] Verify on physical iOS and Android phones and tablets, including printing and HTML downloads.
-- [ ] Update the project screenshot with the new interface.
+- [ ] Print-ready PDF export (A4/A3, vector output, single- and multi-page layouts).
+- [ ] Full-calendar image export (high-resolution PNG and scalable SVG, light/dark options).
+- [ ] Verify on physical iOS and Android phones and tablets, including printing and downloads.
+- [ ] Add export regression tests and update screenshots for both themes.
+
+Track progress and acceptance criteria in [Roadmap #1](https://github.com/lgg/days-of-your-life/issues/1).
 
 ## Credits
 
