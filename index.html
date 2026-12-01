@@ -27,8 +27,10 @@
     function oppositeTheme(preference, darkSystem) {
       return effectiveTheme(preference, darkSystem) === 'dark' ? 'light' : 'dark';
     }
-    function bindThemeControls(root, button, media, labelFor) {
+    function bindThemeControls(root, button, media, labelFor, onChange=()=>{}) {
+      let previous=effectiveTheme(root.dataset.theme,media.matches);
       function syncButton() {
+        const current=effectiveTheme(root.dataset.theme,media.matches);
         const target = oppositeTheme(root.dataset.theme, media.matches);
         button.dataset.target = target;
         const label = labelFor(target);
@@ -36,6 +38,7 @@
         button.title = label;
         button.querySelector('[data-icon="light"]').toggleAttribute('hidden', target !== 'light');
         button.querySelector('[data-icon="dark"]').toggleAttribute('hidden', target !== 'dark');
+        if(current!==previous){previous=current;onChange(current);}
       }
       function apply(mode, persist = false) {
         root.dataset.theme = themePreference(mode);
@@ -381,9 +384,12 @@
       const plural=new Intl.PluralRules(locale.intl).select(value);
       return fmt(lang,value)+' '+(locale.pages[plural]||locale.pages.other);
     }
+    const dateFormats=new Map();
     function localizedDate(lang,day,full=false) {
-      return new Intl.DateTimeFormat(LOCALES[languageCode(lang)||'en'].intl,
-        {timeZone:'UTC',year:'numeric',month:full?'long':'2-digit',day:'2-digit'}).format(new Date(day*86400000));
+      const code=languageCode(lang)||'en',key=code+':'+full;
+      if(!dateFormats.has(key))dateFormats.set(key,new Intl.DateTimeFormat(LOCALES[code].intl,
+        {timeZone:'UTC',year:'numeric',month:full?'long':'2-digit',day:'2-digit'}));
+      return dateFormats.get(key).format(new Date(day*86400000));
     }
 
     // Period life expectancy at birth, in years. National/aggregate totals are
@@ -523,7 +529,7 @@
     @media print { dialog, dialog[open] { display: none !important; } .print-reference { display: block; } }
     :root[data-has-calendar] h1 { margin-top: 24px; font-size: clamp(26px,4vw,36px); }
     :root[data-has-calendar] #birth-form { margin-top: 16px; }
-    :root[data-has-calendar] .results { margin-top: 20px; }
+    @media screen { :root[data-has-calendar] .results { margin-top: 20px; } }
     #benchmark-sources { display: flex; justify-content: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 6px; }
     #benchmark-method { margin-top: 6px; }
     .benchmark-result { margin: -4px 0 10px; text-align: center; font-size: 13px; color: var(--muted); }
@@ -579,7 +585,7 @@
       .page { padding-inline: 12px; }
       .fields { gap: 8px; }
       .fields .field { flex: 1 1 calc((100% - 24px) / 4); min-width: 0; }
-      .fields .field input { width: 100%; min-width: 0; padding-inline: 5px; }
+      .fields .field input, .fields #birth-year, .fields #reference-age { width: 100%; min-width: 0; padding-inline: 5px; }
       .fields .field:nth-of-type(n+5) { flex: 1 1 calc((100% - 8px) / 2); }
       .fields .field select { width: 100% !important; min-width: 0; }
       .fields .primary { flex-basis: 100%; }
@@ -1063,7 +1069,9 @@
       if(width>4096||height>4096||width*height>16777216)throw Error('Image exceeds the safe PNG size. Choose SVG instead.');
       canvas.width=width;
       canvas.height=height;
-      const ctx=canvas.getContext('2d');
+      let ctx;
+      try {
+      ctx=canvas.getContext('2d');
       if(!ctx)throw Error('Canvas is unavailable');
       ctx.scale(scale,scale);
       for(const r of page.rects) {
@@ -1072,6 +1080,10 @@
       }
       ctx.textBaseline='alphabetic';
       for(const t of page.texts) {ctx.fillStyle=t.color;ctx.font=t.size+'px Arial, Helvetica, sans-serif';ctx.fillText(t.value,t.x,t.y);}
+      } catch(error) {
+        canvas.width=canvas.height=0;
+        throw error;
+      }
       return new Promise((resolve,reject)=>{
         try {
           canvas.toBlob(blob=>{
@@ -1185,7 +1197,9 @@
       // Save a small clean document template before any of the day cells exist.
       const exportTemplate = root.cloneNode(true);
       const syncThemeButton=bindThemeControls(root, $('theme-toggle'), themeMedia,
-        target=>t(target==='light'?'switchLight':'switchDark'));
+        target=>t(target==='light'?'switchLight':'switchDark'),()=>{
+          if(birth!==null&&$('export-theme').value==='current')invalidateExport();
+        });
       function showError(key,extra=null) {
         errorMessage=key?{key,extra}:null;
         $('error').textContent = key?t(key)+(extra?t(extra,{date:birth===null?'':iso(birth),age:referenceAge}):''):'';
@@ -1270,8 +1284,7 @@
         if($('jump-dialog').open){updateJumpRange();validateJump(false);}
         if(errorMessage)showError(errorMessage.key,errorMessage.extra);
         if(birth!==null){
-          exportRequest++;clearDownload();exportStatus('');
-          const keep=selected;render();if(keep!==null)selectDay(keep);
+          invalidateExport();render(true);
         }
       }
       function describe(day) {
@@ -1288,7 +1301,8 @@
         $('day-detail').textContent = describe(day);
         if (scroll) cell.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
-      function render() {
+      function render(keepSelection=false) {
+        const previousSelection=selected;
         const stats = calendarStats(birth, today, referenceAge);
         renderBenchmark();
         $('reference-label').textContent = t('reference',{age:referenceAge});
@@ -1313,7 +1327,7 @@
               cells.push('<span class="day outside"></span>');
             } else {
               const state = day < today ? 'past' : day === today ? 'today' : 'future';
-              const label = escapeXml(iso(day)+' · '+t('day')+' '+number.format(day-birth+1));
+              const label = escapeXml(localizedDate(lang,day)+' · '+t('day')+' '+number.format(day-birth+1));
               cells.push('<span class="day ' + state + '" data-day="' + day + '" title="' + label + '"></span>');
             }
           }
@@ -1326,7 +1340,7 @@
         root.setAttribute('data-has-calendar','');
         $('show').textContent = t('update');
         selected = null;
-        selectDay(today);
+        selectDay(keepSelection&&previousSelection!==null&&previousSelection>=birth&&previousSelection<end?previousSelection:today);
         updatePdfInfo();
         if($('jump-dialog').open){updateJumpRange();validateJump(false);}
       }
@@ -1335,11 +1349,9 @@
         $('birth-year').max = new Date(nextToday * DAY_MS).getUTCFullYear();
         if (nextToday === today) return;
         today = nextToday;
-        if (birth !== null && birth <= today) render();
+        if(birth!==null)invalidateExport();
+        if (birth !== null && birth <= today) render(true);
         else if (birth !== null) {
-          exportRequest++;
-          clearDownload();
-          exportStatus('');
           birth = null; end = null; selected = null;
           days.replaceChildren();
           $('results').hidden = true;
@@ -1367,9 +1379,7 @@
           return;
         }
         showError('');
-        exportRequest++;
-        clearDownload();
-        exportStatus('');
+        invalidateExport();
         birth = candidate;
         referenceAge = age;
         ageInput.value = String(age);
@@ -1377,7 +1387,7 @@
         render();
       });
       for(const field of [sexInput,regionInput])field.addEventListener('change',()=>{
-        exportRequest++;clearDownload();exportStatus('');renderBenchmark();persistProfile();
+        invalidateExport();renderBenchmark();persistProfile();
       });
       $('use-benchmark').addEventListener('click',()=>{
         ageInput.value=String(lifeBenchmark(lang,sexInput.value,regionInput.value).target);
@@ -1509,14 +1519,19 @@
       for(const key of ['paper','orientation','layout','format','theme']) {
         const input=$('export-'+key);
         input.value=savedProfile.exports[key];
-        input.addEventListener('change',persistProfile);
+        input.addEventListener('change',()=>{invalidateExport();persistProfile();});
       }
-      highlight.addEventListener('change',updatePrintOptions);
-      includeSummary.addEventListener('change',()=>{updatePrintOptions();persistProfile();});
+      highlight.addEventListener('change',()=>{invalidateExport();updatePrintOptions();});
+      includeSummary.addEventListener('change',()=>{invalidateExport();updatePrintOptions();persistProfile();});
       ageInput.addEventListener('change',()=>{if(birth===null)persistProfile();});
       updatePrintOptions();
       window.addEventListener('beforeprint',()=>{refresh();updatePrintOptions();});
       $('print').addEventListener('click', () => { refresh(); updatePrintOptions(); window.print(); });
+      function invalidateExport() {
+        exportRequest++;
+        clearDownload();
+        exportStatus('');
+      }
       function clearDownload() {
         const link=$('export-download');
         link.hidden=true;
@@ -1564,7 +1579,7 @@
         try {
           refresh();
           if(birth===null)return;
-          exportRequest++;
+          invalidateExport();
           const scene=exportScene(birth,today,options('pdf'));
           downloadFile(new Blob([renderPdf(scene.pages)],{type:'application/pdf'}),'days-of-your-life.pdf');
           exportStatus(t('pdfReady',{pages:pageCount(lang,scene.pages.length)}));
@@ -1573,11 +1588,12 @@
       $('export-image').addEventListener('click',async()=>{
         if(birth===null)return;
         const button=$('export-image');button.disabled=true;
-        let snapshotBirth, snapshotToday;
-        const request=++exportRequest;
+        let snapshotBirth, snapshotToday,request;
         try {
           refresh();
           if(birth===null)return;
+          invalidateExport();
+          request=exportRequest;
           snapshotBirth=birth; snapshotToday=today;
           const format=$('export-format').value, page=exportScene(birth,today,options('image')).pages[0];
           const blob=format==='svg'?new Blob([renderSvg(page)],{type:'image/svg+xml;charset=utf-8'}):
@@ -1585,13 +1601,13 @@
           if(request!==exportRequest||birth!==snapshotBirth||today!==snapshotToday)return;
           downloadFile(blob,'days-of-your-life.'+format);
           exportStatus(t('ready',{format:format.toUpperCase()}));
-        } catch(error) {if(request===exportRequest)exportStatus(t('failed',{format:t('image')})+(error.message.includes('Choose SVG')?' '+t('pngLimit'):''),true);}
+        } catch(error) {if(request===undefined||request===exportRequest)exportStatus(t('failed',{format:t('image')})+(String(error.message||error).includes('Choose SVG')?' '+t('pngLimit'):''),true);}
         finally {button.disabled=false;}
       });
       $('save').addEventListener('click', () => {
         refresh();
         if(birth===null)return;
-        exportRequest++;
+        invalidateExport();
         try {
         const copy = exportTemplate.cloneNode(true);
         copy.dataset.birth = iso(birth);
