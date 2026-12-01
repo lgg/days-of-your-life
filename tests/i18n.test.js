@@ -6,7 +6,7 @@ const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.h
 const source = id => html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'))[1];
 const context = vm.createContext({});
 vm.runInContext(source('i18n-core') + source('calendar-core') + source('export-core'), context);
-const { ordinal,calendarStats,ageInYears,countWinters,initialLanguage,languageCode,fmt,tr,pageCount,exportScene,renderSvg,renderPdf } = context;
+const { ordinal,calendarStats,ageInYears,countWinters,initialLanguage,languageCode,alternateLanguage,fmt,tr,pageCount,exportScene,renderSvg,renderPdf } = context;
 test('browser language, saved preference, offline fallback and regional locale normalization',()=>{
   assert.equal(languageCode('ru-RU'),'ru');
   assert.equal(languageCode('EN-us'),'en');
@@ -75,4 +75,14 @@ test('Russian PDF uses Unicode ActualText and masks while retaining vector day s
   assert.ok(!pdf.includes('(????'));
   const offset=Number(/startxref\n(\d+)/.exec(pdf)[1]);
   assert.equal(pdf.slice(offset,offset+4),'xref');
+});
+
+test('two-language toggle targets the other language; three languages use a menu',()=>{
+  assert.equal(alternateLanguage('en'),'ru');
+  assert.equal(alternateLanguage('ru'),'en');
+  assert.equal(alternateLanguage('en',['en','ru','de']),null);
+  assert.equal(alternateLanguage('en',['en']),null);
+  assert.match(html,/button.id='language-toggle'/);
+  assert.match(html,/else if\(codes.length>2\)/);
+  assert.equal(tr('ru','switchLanguage',{language:'English'}),'Переключить язык на English');
 });

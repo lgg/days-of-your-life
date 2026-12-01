@@ -31,22 +31,29 @@ try {
       await page.goto(url);
       const bg=()=>page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
       const preference=()=>page.evaluate(()=>localStorage.getItem('days-of-your-life.theme'));
-      assert.equal(await page.locator('.theme button').count(),2);
+      const toggle=page.locator('#theme-toggle'),languageToggle=page.locator('#language-toggle');
+      assert.equal(await page.locator('.header-controls button').count(),2);
       assert.equal(await bg(),'rgb(0, 0, 0)');
-      assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'),'true');
+      assert.equal(await toggle.getAttribute('data-target'),'light');
+      assert.equal(await languageToggle.getAttribute('data-target'),'ru');
+      for(const control of [toggle,languageToggle]) {
+        const style=await control.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,background:getComputedStyle(el).backgroundColor}));
+        assert.equal(style.border,'0px');
+        assert.equal(style.background,'rgba(0, 0, 0, 0)');
+      }
       assert.equal(await preference(),null);
       await page.emulateMedia({colorScheme:'light'});
       assert.equal(await bg(),'rgb(255, 255, 255)');
-      assert.equal(await page.locator('#theme-light').getAttribute('aria-pressed'),'true');
+      assert.equal(await toggle.getAttribute('data-target'),'dark');
       await page.reload();
       assert.equal(await preference(),null);
       await page.emulateMedia({colorScheme:'dark'});
       assert.equal(await bg(),'rgb(0, 0, 0)');
-      await page.locator('#theme-light').click();
+      await toggle.click();
       assert.equal(await preference(),'light');
       await page.reload();
       assert.equal(await bg(),'rgb(255, 255, 255)');
-      assert.equal(await page.locator('#theme-light').getAttribute('aria-pressed'),'true');
+      assert.equal(await toggle.getAttribute('data-target'),'dark');
       await page.emulateMedia({colorScheme:'light'});
       await page.emulateMedia({colorScheme:'dark'});
       assert.equal(await bg(),'rgb(255, 255, 255)');
@@ -54,8 +61,8 @@ try {
       await page.reload();
       assert.equal(await bg(),'rgb(0, 0, 0)');
       assert.equal(await preference(),null);
-      // Even an explicit click on the already-active theme persists it.
-      await page.locator('#theme-dark').click();
+      await toggle.click();
+      await toggle.click();
       assert.equal(await preference(),'dark');
       await page.emulateMedia({colorScheme:'light'});
       assert.equal(await bg(),'rgb(0, 0, 0)');
@@ -91,14 +98,39 @@ try {
       const count=await page.locator('[data-day]').count();
       assert.ok(count>=36523&&count<=36525);
       assert.equal(await page.locator('#reference-label').textContent(),'100-year reference');
+      await page.locator('#benchmark-sex').selectOption('female');
+      await page.locator('#benchmark-region').selectOption('eu');
+      await page.locator('#open-export').click();
+      await page.locator('#export-paper').selectOption('A3');
+      await page.locator('#export-layout').selectOption('multi');
+      await page.locator('#export-today').check();
+      await page.reload();
+      assert.equal(await page.locator('#birth-day').inputValue(),'29');
+      assert.equal(await page.locator('#birth-month').inputValue(),'2');
+      assert.equal(await page.locator('#birth-year').inputValue(),'2000');
+      assert.equal(await page.locator('#reference-age').inputValue(),'100');
+      assert.equal(await page.locator('#benchmark-sex').inputValue(),'female');
+      assert.equal(await page.locator('#benchmark-region').inputValue(),'eu');
+      assert.equal(await page.locator('[data-day]').count(),count);
+      assert.equal(await page.locator('#export-paper').inputValue(),'A3');
+      assert.equal(await page.locator('#export-layout').inputValue(),'multi');
+      assert.equal(await page.locator('#export-today').isChecked(),false);
+      await page.locator('#reference-age').fill('151');
+      await page.locator('#show').click();
+      await page.reload();
+      assert.equal(await page.locator('#reference-age').inputValue(),'100');
+      assert.equal(await page.locator('[data-day]').count(),count);
       assert.match(await page.locator('#years-lived').textContent(),/^\d+\.\d$/);
       assert.equal(await page.locator('#winters-stat').isVisible(),false);
-      await page.locator('#lang-ru').click();
+      await page.locator('#language-toggle[data-target="ru"]').click();
       assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+      assert.equal(await languageToggle.getAttribute('data-target'),'en');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.language')),'ru');
+      assert.equal(await toggle.getAttribute('aria-label'),'Переключить на светлую тему');
       assert.match(await page.locator('#years-lived').textContent(),/^\d+,\d$/);
       assert.equal(await page.locator('#winters-stat').isVisible(),true);
       assert.equal(await page.locator('[data-day]').count(),count);
-      await page.locator('#lang-en').click();
+      await page.locator('#language-toggle[data-target="en"]').click();
       assert.equal(await page.locator('#winters-stat').isVisible(),false);
       assert.equal(await page.locator('.day.today').count(),1);
       await page.locator('#open-export').click();
@@ -129,7 +161,7 @@ try {
       const png=await download('#export-image','.png');
       assert.equal(png.data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
       assert.ok(png.data.readUInt32BE(16)<=4096&&png.data.readUInt32BE(20)<=4096);
-      await page.locator('#lang-ru').click();
+      await page.locator('#language-toggle[data-target="ru"]').click();
       const ruPdf=await download('#export-pdf','.pdf');
       assert.ok(ruPdf.data.includes(Buffer.from('/ActualText <FEFF')));
       await page.locator('#export-format').selectOption('svg');
@@ -139,7 +171,7 @@ try {
       await page.locator('#export-format').selectOption('png');
       const ruPng=await download('#export-image','.png');
       assert.equal(ruPng.data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-      await page.locator('#lang-en').click();
+      await page.locator('#language-toggle[data-target="en"]').click();
       await page.locator('#benchmark-sex').selectOption('female');
       await page.locator('#benchmark-region').selectOption('eu');
       const saved=await download('#save','.html');
@@ -169,9 +201,9 @@ try {
       if(process.env.SCREENSHOTS==='1') {
         const path=new URL('../qa/screenshots/',import.meta.url);
         await mkdir(fileURLToPath(path),{recursive:true});
-        await page.locator('#theme-light').click();
+        await page.locator('#theme-toggle[data-target="light"]').click();
         await page.screenshot({path:fileURLToPath(new URL(name+'-light.png',path))});
-        await page.locator('#theme-dark').click();
+        await page.locator('#theme-toggle[data-target="dark"]').click();
         await page.screenshot({path:fileURLToPath(new URL(name+'-dark.png',path))});
       }
       assert.deepEqual(errors,[]);
