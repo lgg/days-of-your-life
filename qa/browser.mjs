@@ -36,6 +36,8 @@ try {
       assert.equal(await bg(),'rgb(0, 0, 0)');
       assert.equal(await toggle.getAttribute('data-target'),'light');
       assert.equal(await languageToggle.getAttribute('data-target'),'ru');
+      assert.equal(await languageToggle.locator('svg.flag-svg').count(),1);
+      assert.equal(await languageToggle.innerText(),'');
       for(const control of [toggle,languageToggle]) {
         const style=await control.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,background:getComputedStyle(el).backgroundColor}));
         assert.equal(style.border,'0px');
@@ -125,6 +127,7 @@ try {
       await page.locator('#language-toggle[data-target="ru"]').click();
       assert.equal(await page.locator('html').getAttribute('lang'),'ru');
       assert.equal(await languageToggle.getAttribute('data-target'),'en');
+      assert.equal(await languageToggle.locator('svg.flag-svg').count(),1);
       assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.language')),'ru');
       assert.equal(await toggle.getAttribute('aria-label'),'Переключить на светлую тему');
       assert.match(await page.locator('#years-lived').textContent(),/^\d+,\d$/);
@@ -234,6 +237,20 @@ try {
         await page.setViewportSize({width,height:900});
         const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
         assert.equal(overflow,false,'horizontal overflow at '+width);
+        assert.equal(await languageToggle.locator('svg.flag-svg').count(),1);
+        if(width<=760){
+          for(const selector of ['.calendar-heading .actions','.legend'])assert.equal(await page.locator(selector).evaluate(el=>getComputedStyle(el).justifyContent),'center');
+          assert.equal(await page.locator('.calendar-heading').evaluate(el=>getComputedStyle(el).textAlign),'center');
+        }
+        if(width<=420){
+          const gaps=await page.locator('#show').evaluate(el=>{
+            const button=el.getBoundingClientRect(),fields=el.parentElement;
+            const bottom=Math.max(...Array.from(fields.querySelectorAll('.field'),f=>f.getBoundingClientRect().bottom));
+            const benchmark=document.querySelector('.benchmark').getBoundingClientRect();
+            return [button.top-bottom,benchmark.top-button.bottom];
+          });
+          assert.ok(gaps.every(n=>n>=20)&&Math.abs(gaps[0]-gaps[1])<=2,'balanced mobile button gaps '+gaps);
+        }
         assert.equal(await page.locator('#birth-year').evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.getBoundingClientRect().width+1),true);
         assert.equal(await page.locator('#reference-age').evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.getBoundingClientRect().width+1),true);
       }
