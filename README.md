@@ -7,9 +7,10 @@ A minimal calendar where each square represents one day of your life.
 ## Features
 
 - Enter your birth date to see lived days, today, and future days on a configurable reference calendar (target age defaults to 80; accepts 1–150 years) — not a lifespan prediction.
-- Two theme icons: light and true-black dark. The system theme is used automatically on every visit until you explicitly click either icon; that choice is saved locally. Clearing site data restores automatic detection.
-- English and Russian, automatically selected from browser language until manually changed. Language choices are saved locally; additional languages can be added to the locale registry; the flag controls become a dropdown when more than two languages are registered.
+- A single borderless theme toggle shows the opposite theme (sun for light, moon for true-black dark). The system theme is used automatically on every visit until you click the toggle; that choice is saved locally. Clearing site data restores automatic detection.
+- English and Russian, automatically selected from browser language until manually changed. Language choices are saved locally; additional languages can be added to the locale registry; a single borderless flag shows the other language and switches on click. With more than two registered languages it becomes a dropdown.
 - Days and years lived/remaining (one decimal place for years), plus remaining winter starts in Russian (December 1, inclusive of today, before the target birthday).
+- Automatically restores the last valid generated calendar (birth date and target age), optional sex, comparison region, and export preferences from local storage. Today highlighting always starts off; invalid edits never replace the last valid calendar. Clearing site data removes these saved settings.
 - Responsive layout, day details, keyboard navigation, and a shortcut to today.
 - No account, analytics, network requests for calendar generation, or runtime dependencies.
 
@@ -25,7 +26,7 @@ Sources (period life expectancy at birth, not an individual prognosis):
 - [CDC/NCHS, Mortality in the United States, 2024](https://www.cdc.gov/nchs/products/databriefs/db548.htm) — total 79.0, male 76.5, female 81.4.
 - [Eurostat, Mortality and life expectancy statistics](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Mortality_and_life_expectancy_statistics) — EU 2024 total 81.5, male 78.9, female 84.1.
 
-The US+EU value is the unweighted average of the two published aggregates, not an official combined population estimate. All data are bundled; no location lookup or external request is made. Sex and comparison region are saved only in the exported interactive HTML, not on a server. Static exports include the benchmark when statistics are enabled.
+The US+EU value is the unweighted average of the two published aggregates, not an official combined population estimate. All data are bundled; no location lookup or external request is made. Sex and comparison region are saved locally in the browser and in exported interactive HTML, not on a server. Standalone HTML restores its own embedded calendar rather than the site's saved profile. Static exports include the benchmark when statistics are enabled.
 
 ## Export and print
 

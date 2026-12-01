@@ -24,24 +24,30 @@
     }
     // Set before the stylesheet loads to avoid flashing the wrong theme.
     document.documentElement.dataset.theme = readThemePreference();
-    function bindThemeControls(root, light, dark, media) {
-      function syncButtons() {
-        const active = effectiveTheme(root.dataset.theme, media.matches);
-        light.setAttribute('aria-pressed', String(active === 'light'));
-        dark.setAttribute('aria-pressed', String(active === 'dark'));
+    function oppositeTheme(preference, darkSystem) {
+      return effectiveTheme(preference, darkSystem) === 'dark' ? 'light' : 'dark';
+    }
+    function bindThemeControls(root, button, media, labelFor) {
+      function syncButton() {
+        const target = oppositeTheme(root.dataset.theme, media.matches);
+        button.dataset.target = target;
+        const label = labelFor(target);
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.querySelector('[data-icon="light"]').toggleAttribute('hidden', target !== 'light');
+        button.querySelector('[data-icon="dark"]').toggleAttribute('hidden', target !== 'dark');
       }
       function apply(mode, persist = false) {
         root.dataset.theme = themePreference(mode);
-        syncButtons();
+        syncButton();
         if (persist) {
           try { localStorage.setItem(THEME_KEY, mode); } catch (_) {}
         }
       }
-      light.addEventListener('click', () => apply('light', true));
-      dark.addEventListener('click', () => apply('dark', true));
+      button.addEventListener('click', () => apply(oppositeTheme(root.dataset.theme, media.matches), true));
       // Media changes update the active icon but never persist a choice.
-      if (media.addEventListener) media.addEventListener('change', syncButtons);
-      else if (media.addListener) media.addListener(syncButtons);
+      if (media.addEventListener) media.addEventListener('change', syncButton);
+      else if (media.addListener) media.addListener(syncButton);
       window.addEventListener('storage', event => {
         if (event.key === THEME_KEY || event.key === null) apply(readThemePreference());
       });
@@ -49,7 +55,8 @@
       window.addEventListener('pageshow', event => {
         if (event.persisted) apply(readThemePreference());
       });
-      syncButtons();
+      syncButton();
+      return syncButton;
     }
   </script>
   <script id="i18n-core">
@@ -76,7 +83,7 @@
           "show": "Show calendar",
           "update": "Update calendar",
           "ageHelp": "Target age in years (1–150). This is a reference, not a lifespan prediction.",
-          "privacy": "Your birth date stays in your browser. No account or tracking.",
+          "privacy": "Your settings and birth date are saved locally in this browser. No account or tracking.",
           "noscript": "JavaScript is required to generate the calendar.",
           "daysLived": "Days lived",
           "daysAhead": "Days ahead",
@@ -168,7 +175,10 @@
           "sourceMethod": "Sources and method",
           "benchExport": "Population benchmark: {value} ({region}, {year}, {sex})",
           "roundedHelp": "The suggested target is rounded to a whole year.",
-          "sexAll": "Both sexes"
+          "sexAll": "Both sexes",
+          "switchLight": "Switch to light theme",
+          "switchDark": "Switch to dark theme",
+          "switchLanguage": "Switch language to {language}"
         }
       },
       "ru": {
@@ -193,7 +203,7 @@
           "show": "Показать календарь",
           "update": "Обновить календарь",
           "ageHelp": "Целевой возраст в годах (1–150). Это ориентир, а не прогноз продолжительности жизни.",
-          "privacy": "Дата рождения остаётся в браузере. Без регистрации и отслеживания.",
+          "privacy": "Дата рождения и настройки сохраняются только в этом браузере. Без регистрации и отслеживания.",
           "noscript": "Для создания календаря требуется JavaScript.",
           "daysLived": "Дней прожито",
           "daysAhead": "Дней осталось",
@@ -285,13 +295,19 @@
           "sourceMethod": "Источники и методика",
           "benchExport": "Средний ориентир: {value} ({region}, {year}, {sex})",
           "roundedHelp": "Предлагаемый целевой возраст округляется до целого года.",
-          "sexAll": "Оба пола"
+          "sexAll": "Оба пола",
+          "switchLight": "Переключить на светлую тему",
+          "switchDark": "Переключить на тёмную тему",
+          "switchLanguage": "Переключить язык на {language}"
         }
       }
     };
     function languageCode(value) {
       const code=String(value||'').toLowerCase().split(/[-_]/)[0];
       return Object.prototype.hasOwnProperty.call(LOCALES,code)?code:null;
+    }
+    function alternateLanguage(current,codes=Object.keys(LOCALES)) {
+      return codes.length === 2 ? codes.find(code=>code!==current) : null;
     }
     function initialLanguage(saved,preferred=[],fallback=null) {
       return languageCode(saved)||languageCode(fallback)||preferred.map(languageCode).find(Boolean)||'en';
@@ -402,19 +418,22 @@
     header, footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     header { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
     .brand { font-weight: 650; letter-spacing: -.025em; }
-    .theme { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; }
-    .theme button { display: grid; place-items: center; width: 40px; min-height: 40px; padding: 0; border: 1px solid transparent; color: var(--muted); }
-    .theme button:hover { color: var(--fg); border-color: var(--line); }
-    .theme button[aria-pressed="true"] { color: var(--button-fg); background: var(--button-bg); border-color: var(--button-bg); }
-    .theme svg { width: 19px; height: 19px; display: block; }
-    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .language { position: relative; display: flex; gap: 3px; align-items: center; }
-    .language button, .language summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
-    .language button[aria-pressed="true"] { border-color: var(--muted); background: var(--line); }
+    .header-controls { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .theme, .language { position: relative; display: inline-flex; align-items: center; }
+    .header-controls button, .header-controls summary {
+      display: grid; place-items: center; width: 44px; min-height: 44px;
+      padding: 0; border: 0; border-radius: 0; background: transparent;
+      color: var(--fg); box-shadow: none; cursor: pointer; list-style: none;
+    }
+    .header-controls summary::-webkit-details-marker { display: none; }
+    .header-controls button:hover, .header-controls button:active,
+    .header-controls summary:hover { background: transparent; border: 0; box-shadow: none; }
+    .header-controls :focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+    .theme svg { width: 22px; height: 22px; display: block; }
     .flag { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
     .flag-svg { width: 24px; height: 16px; display: block; }
     .language-menu { position: absolute; z-index: 3; right: 0; top: 100%; padding: 5px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; min-width: max-content; }
-    .language-menu button { width: 100%; justify-content: flex-start; }
+    .language-menu button { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: flex-start; padding: 5px 10px; white-space: nowrap; }
     .summary .stat { flex: 1 1 130px; max-width: 175px; min-width: 105px; }
     .summary { column-gap: 18px !important; }
     @media (max-width: 420px) { .summary .stat { flex-basis: 110px; } }
@@ -546,11 +565,9 @@
       <div class="header-controls">
       <div id="language-controls" class="language" role="group" aria-label="Language"></div>
       <div class="theme" role="group" data-i18n-aria="colorTheme" aria-label="Color theme">
-        <button type="button" id="theme-light" data-mode="light" aria-label="Light theme" title="Light theme" data-i18n-aria="lightTheme" data-i18n-title="lightTheme" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        </button>
-        <button type="button" id="theme-dark" data-mode="dark" aria-label="Dark theme" title="Dark theme" data-i18n-aria="darkTheme" data-i18n-title="darkTheme" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>
+        <button type="button" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg data-icon="light" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>
         </button>
       </div>
       </div>
@@ -592,7 +609,7 @@
           <div id="benchmark-sources"></div>
         </details>
       </section>
-      <p class="note privacy" data-i18n="privacy">Your birth date stays in your browser. No account or tracking.</p>
+      <p class="note privacy" data-i18n="privacy">Your settings and birth date are saved locally in this browser. No account or tracking.</p>
     </form>
     <noscript><p data-i18n="noscript">JavaScript is required to generate the calendar.</p></noscript>
     <section id="results" class="results" hidden aria-labelledby="calendar-title">
@@ -974,6 +991,35 @@
       });
     }
   </script>
+  <script id="profile-core">
+    const PROFILE_KEY = 'days-of-your-life.calendar';
+    const EXPORT_DEFAULTS = {paper:'A4',orientation:'portrait',layout:'single',format:'png',theme:'current',summary:true};
+    function normalizeExportPreferences(value) {
+      const o=value&&typeof value==='object'?value:{};
+      const oneOf=(key,choices)=>choices.includes(o[key])?o[key]:EXPORT_DEFAULTS[key];
+      return {paper:oneOf('paper',['A4','A3']),orientation:oneOf('orientation',['portrait','landscape']),
+        layout:oneOf('layout',['single','multi']),format:oneOf('format',['png','svg']),
+        theme:oneOf('theme',['current','light','dark']),summary:typeof o.summary==='boolean'?o.summary:true};
+    }
+    function parseSavedBirth(value,today) {
+      const match=typeof value==='string'?/^(\d{4})-(\d{2})-(\d{2})$/.exec(value):null;
+      return match?parseBirth(match[3],match[2],match[1],today):null;
+    }
+    function normalizeProfile(value,today) {
+      const o=value&&typeof value==='object'?value:{};
+      const birth=parseSavedBirth(o.birth,today);
+      return {birth:birth===null?null:iso(birth),age:parseReferenceAge(o.age)??DEFAULT_REFERENCE_AGE,
+        sex:normalizeSex(o.sex),region:normalizeRegion(o.region),exports:normalizeExportPreferences(o.exports)};
+    }
+    function readProfile(storage,today) {
+      try {return normalizeProfile(JSON.parse(storage.getItem(PROFILE_KEY)),today);}
+      catch (_) {return normalizeProfile(null,today);}
+    }
+    function writeProfile(storage,value,today) {
+      try {storage.setItem(PROFILE_KEY,JSON.stringify(normalizeProfile(value,today)));return true;}
+      catch (_) {return false;}
+    }
+  </script>
   <script>
     (() => {
       'use strict';
@@ -990,9 +1036,32 @@
       let errorMessage=null;
       let birth = null, today = localToday(), end = null, selected = null, referenceAge = DEFAULT_REFERENCE_AGE;
       let downloadUrl = null, exportRequest = 0;
+      // Standalone HTML keeps its embedded calendar separate from the website profile.
+      const standalone=Boolean(root.dataset.birth);
+      let profileStorage=null;
+      try {profileStorage=window.localStorage;} catch (_) {}
+      let savedProfile=standalone?normalizeProfile({birth:root.dataset.birth,age:root.dataset.referenceAge,
+        sex:root.dataset.benchmarkSex,region:root.dataset.benchmarkRegion},today):readProfile(profileStorage,today);
+      function persistProfile() {
+        if(standalone)return;
+        // An invalid edit must not erase the last successfully generated calendar.
+        if(birth!==null) {
+          savedProfile.birth=iso(birth);
+          savedProfile.age=referenceAge;
+        } else if(savedProfile.birth===null) {
+          savedProfile.age=parseReferenceAge(ageInput.value)??savedProfile.age;
+        }
+        savedProfile.sex=normalizeSex(sexInput.value);
+        savedProfile.region=normalizeRegion(regionInput.value);
+        savedProfile.exports=normalizeExportPreferences({paper:$('export-paper').value,
+          orientation:$('export-orientation').value,layout:$('export-layout').value,
+          format:$('export-format').value,theme:$('export-theme').value,summary:$('export-summary').checked});
+        writeProfile(profileStorage,savedProfile,today);
+      }
       // Save a small clean document template before any of the day cells exist.
       const exportTemplate = root.cloneNode(true);
-      bindThemeControls(root, $('theme-light'), $('theme-dark'), themeMedia);
+      const syncThemeButton=bindThemeControls(root, $('theme-toggle'), themeMedia,
+        target=>t(target==='light'?'switchLight':'switchDark'));
       function showError(key,extra=null) {
         errorMessage=key?{key,extra}:null;
         $('error').textContent = key?t(key)+(extra?t(extra,{date:birth===null?'':iso(birth),age:referenceAge}):''):'';
@@ -1020,13 +1089,23 @@
           if(showName)button.append(document.createTextNode(LOCALES[code].name));
           button.addEventListener('click',()=>{
             setLanguage(code,true);
-            if(codes.length<=2)$('lang-'+code)?.focus();
-            else host.querySelector('summary')?.focus();
+            host.querySelector('summary')?.focus({preventScroll:true});
           });
           return button;
         };
-        if(codes.length<=2)codes.forEach(code=>host.append(makeButton(code,false)));
-        else {
+        if(codes.length===2) {
+          const code=alternateLanguage(lang,codes);
+          const button=document.createElement('button');button.type='button';button.id='language-toggle';
+          button.dataset.target=code;
+          const label=t('switchLanguage',{language:LOCALES[code].name});
+          button.title=label;button.setAttribute('aria-label',label);
+          button.append(makeFlag(code));
+          button.addEventListener('click',()=>{
+            setLanguage(code,true);
+            $('language-toggle')?.focus({preventScroll:true});
+          });
+          host.append(button);
+        } else if(codes.length>2) {
           const details=document.createElement('details'),summary=document.createElement('summary'),menu=document.createElement('div');
           summary.setAttribute('aria-label',t('language')+': '+LOCALES[lang].name);summary.append(makeFlag(lang));
           menu.className='language-menu';codes.forEach(code=>menu.append(makeButton(code,true)));
@@ -1062,6 +1141,7 @@
         $('show').textContent=t(birth===null?'show':'update');
         $('winters-stat').hidden=!LOCALES[lang].winter;
         renderLanguageControls();
+        syncThemeButton();
         renderBenchmark();
         if(errorMessage)showError(errorMessage.key,errorMessage.extra);
         if(birth!==null){
@@ -1164,15 +1244,16 @@
         birth = candidate;
         referenceAge = age;
         ageInput.value = String(age);
+        persistProfile();
         render();
       });
       for(const field of [sexInput,regionInput])field.addEventListener('change',()=>{
-        exportRequest++;clearDownload();exportStatus('');renderBenchmark();
+        exportRequest++;clearDownload();exportStatus('');renderBenchmark();persistProfile();
       });
       $('use-benchmark').addEventListener('click',()=>{
         ageInput.value=String(lifeBenchmark(lang,sexInput.value,regionInput.value).target);
         if(birth!==null)$('birth-form').requestSubmit();
-        else ageInput.focus();
+        else {persistProfile();ageInput.focus();}
       });
       days.addEventListener('click', event => {
         const cell = event.target.closest('[data-day]');
@@ -1207,10 +1288,17 @@
         root.dataset.printToday=String(highlight.checked);
         root.dataset.printSummary=String(includeSummary.checked);
       }
+      // Today is a snapshot-specific print option and always starts unchecked.
       highlight.checked=false;
-      includeSummary.checked=true;
+      includeSummary.checked=savedProfile.exports.summary;
+      for(const key of ['paper','orientation','layout','format','theme']) {
+        const input=$('export-'+key);
+        input.value=savedProfile.exports[key];
+        input.addEventListener('change',persistProfile);
+      }
       highlight.addEventListener('change',updatePrintOptions);
-      includeSummary.addEventListener('change',updatePrintOptions);
+      includeSummary.addEventListener('change',()=>{updatePrintOptions();persistProfile();});
+      ageInput.addEventListener('change',()=>{if(birth===null)persistProfile();});
       updatePrintOptions();
       window.addEventListener('beforeprint',()=>{refresh();updatePrintOptions();});
       $('print').addEventListener('click', () => { refresh(); updatePrintOptions(); window.print(); });
@@ -1319,22 +1407,18 @@
         exportStatus(t('ready',{format:'HTML'}));
         } catch(error) {exportStatus(t('failed',{format:'HTML'}),true);}
       });
-      sexInput.value=normalizeSex(root.dataset.benchmarkSex);
-      regionInput.value=normalizeRegion(root.dataset.benchmarkRegion);
+      sexInput.value=savedProfile.sex;
+      regionInput.value=savedProfile.region;
       setLanguage(lang);
       window.addEventListener('storage',event=>{if(event.key===LANG_KEY||event.key===null){const next=readLanguage();if(next!==lang)setLanguage(next);}});
-      referenceAge = parseReferenceAge(root.dataset.referenceAge) ?? DEFAULT_REFERENCE_AGE;
-      ageInput.value = String(referenceAge);
-      if (root.dataset.birth) {
-        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(root.dataset.birth);
-        if (match) {
-          const candidate = parseBirth(match[3], match[2], match[1], today);
-          if (candidate !== null) {
-            birth = candidate;
-            [match[3], match[2], match[1]].forEach((value, i) => { fields[i].value = Number(value); });
-            render();
-          }
-        }
+      referenceAge=savedProfile.age;
+      ageInput.value=String(referenceAge);
+      const restoredBirth=parseSavedBirth(savedProfile.birth,today);
+      if(restoredBirth!==null) {
+        birth=restoredBirth;
+        const [year,month,day]=iso(birth).split('-');
+        [day,month,year].forEach((value,i)=>{fields[i].value=Number(value);});
+        render();
       }
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
       window.addEventListener('focus', refresh);
