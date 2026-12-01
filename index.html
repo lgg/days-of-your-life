@@ -128,11 +128,10 @@
       .stat dd { font-size: 20px; }
       .year { margin-bottom: 4px; grid-template-columns: 32px minmax(0,1fr); gap: 5px; }
       .year-grid { gap: 1px; }
-      .day.selected { outline: none; }
+      .day:not(.outside):hover, .day.selected, .calendar:focus-visible { outline: none; }
     }
 
     .export-panel { border-block: 1px solid var(--line); padding: 14px 0; margin: 12px 0 20px; }
-    .export-panel summary { cursor: pointer; font-weight: 550; }
     .export-options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin: 14px 0; }
     .export-check { display: flex; align-items: center; gap: 8px; min-height: 36px; }
     .export-check input { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--button-bg); }
@@ -140,6 +139,14 @@
     .export-group h3 { font-size: 13px; font-weight: 600; width: 100%; margin: 0; }
     #export-status { margin-top: 10px; }
     #export-status[data-error="true"] { color: var(--accent); }
+    #export-download { display: inline-block; margin-top: 8px; overflow-wrap: anywhere; }
+    #export-pdf-size { flex-basis: 100%; }
+    button:disabled { cursor: wait; opacity: .65; }
+    @media (max-width: 420px) {
+      .export-group .field { flex: 1 1 120px; min-width: 0; }
+      .export-group select { max-width: 100%; }
+      .export-group button { max-width: 100%; }
+    }
     @media print {
       :root:not([data-print-today="true"]) .day.today { background: var(--future); border-color: var(--cell-border); }
       :root:not([data-print-today="true"]) .legend-today { display: none; }
@@ -180,7 +187,7 @@
         <div class="stat"><dt>80-year reference</dt><dd id="progress">0%</dd></div>
       </dl>
       <div class="calendar-heading">
-        <h2 id="calendar-title">Your calendar</h2>
+        <div><h2 id="calendar-title">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
         <div class="actions no-print">
           <button type="button" id="jump">Go to today</button>
           <button type="button" id="open-export" aria-expanded="false" aria-controls="export-panel">Export</button>
@@ -200,6 +207,7 @@
           <label class="field">Orientation<select id="export-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
           <label class="field">Layout<select id="export-layout"><option value="single">Single page</option><option value="multi">Multiple pages</option></select></label>
           <button type="button" id="export-pdf">Export PDF</button>
+          <p class="note" id="export-pdf-size" aria-live="polite"></p>
         </div>
         <div class="export-group">
           <h3>Image</h3>
@@ -214,6 +222,7 @@
           <span class="note">HTML remains interactive; today's marker updates automatically.</span>
         </div>
         <p class="note" id="export-status" role="status" hidden></p>
+        <a id="export-download" class="note" target="_blank" rel="noopener" hidden>Download generated file</a>
       </section>
       <div class="legend">
         <span><i class="key past" aria-hidden="true"></i>Lived</span>
@@ -292,10 +301,22 @@
     function exportPlan(count, options = {}) {
       if (!Number.isInteger(count) || count < 1) throw Error('Empty calendar');
       if (options.kind === 'image') {
-        const panels = 2, rows = Math.ceil(count / panels), pitch = 7, margin = 20;
-        return {width: 2 * margin + panels * (79 * pitch) + (panels - 1) * 18,
-          height: 2 * margin + 78 + rows * (6 * pitch), margin, header: 78,
-          panels, rows, pitch, gap: 18, pages: 1};
+        // Keep 2x PNGs within common mobile canvas limits, including per-axis limits.
+        // Reflow whole years rather than reducing image resolution for older users.
+        const margin = 20, header = 78, gap = 18, pitch = 7;
+        for (let panels = 2; panels <= 3; panels++) {
+          const rows = Math.ceil(count / panels);
+          const width = 2 * margin + panels * (79 * pitch) + (panels - 1) * gap;
+          const height = 2 * margin + header + rows * 6 * pitch;
+          if (width * 2 <= 4096 && height * 2 <= 4096 && width * height * 4 <= 16777216) {
+            return {width,height,margin,header,panels,rows,pitch,gap,pages:1};
+          }
+        }
+        // Extremely distant dates may exceed the safe raster size. Preserve
+        // full detail in SVG, and reject oversized PNGs with a clear message.
+        const panels = 3, rows = Math.ceil(count / panels);
+        return {width:2*margin+panels*79*pitch+(panels-1)*gap,
+          height:2*margin+header+rows*6*pitch,margin,header,panels,rows,pitch,gap,pages:1};
       }
       const mm = options.paper === 'A3' ? [297, 420] : [210, 297];
       if (options.orientation === 'landscape') mm.reverse();
@@ -307,9 +328,9 @@
         const maxPitch = (availableWidth - (panels - 1) * gap) / (panels * 79);
         let rows, pitch, pages;
         if (options.layout === 'multi') {
-          // Aim for cells at least 1.5 mm wide including spacing.
-          pitch = Math.min(maxPitch, 6);
-          if (pitch < 4.25) continue;
+          // Aim for actual filled squares at least 1.5 mm wide.
+          pitch = Math.min(maxPitch, 7.5);
+          if (pitch < 5.5) continue;
           rows = Math.min(Math.ceil(count / panels), Math.floor(availableHeight / (6 * pitch)));
           if (rows < 1) continue;
           pages = Math.ceil(count / (panels * rows));
@@ -361,7 +382,7 @@
           const panel = Math.floor(index / rows), row = index % rows;
           const x = margin + panel * (79*pitch+gap);
           const y = margin + header + row * 6*pitch;
-          text(x,y+Math.max(pitch,2.4),Math.min(11,pitch*1.12),String(year.year),palette.muted);
+          text(x,y+Math.max(pitch,3.8),Math.min(11,pitch*1.65),String(year.year),palette.muted);
           for (let day=year.start;day<year.end;day++) {
             const offset=day-year.first,state=exportState(day,today,highlight);
             rect(x+5*pitch+(offset%EXPORT_COLUMNS)*pitch,y+Math.floor(offset/EXPORT_COLUMNS)*pitch,
@@ -442,8 +463,10 @@
     }
     function renderPng(page, canvas) {
       const scale=2;
-      canvas.width=Math.ceil(page.width*scale);
-      canvas.height=Math.ceil(page.height*scale);
+      const width=Math.ceil(page.width*scale),height=Math.ceil(page.height*scale);
+      if(width>4096||height>4096||width*height>16777216)throw Error('Image exceeds the safe PNG size. Choose SVG instead.');
+      canvas.width=width;
+      canvas.height=height;
       const ctx=canvas.getContext('2d');
       if(!ctx)throw Error('Canvas is unavailable');
       ctx.scale(scale,scale);
@@ -453,7 +476,18 @@
       }
       ctx.textBaseline='alphabetic';
       for(const t of page.texts) {ctx.fillStyle=t.color;ctx.font=t.size+'px Arial, Helvetica, sans-serif';ctx.fillText(t.value,t.x,t.y);}
-      return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG encoding failed')),'image/png'));
+      return new Promise((resolve,reject)=>{
+        try {
+          canvas.toBlob(blob=>{
+            canvas.width=canvas.height=0;
+            if(blob && blob.size!==0)resolve(blob);
+            else reject(Error('PNG encoding failed'));
+          },'image/png');
+        } catch(error) {
+          canvas.width=canvas.height=0;
+          reject(error);
+        }
+      });
     }
   </script>
   <script>
@@ -466,6 +500,9 @@
       const fields = [$('birth-day'), $('birth-month'), $('birth-year')];
       const number = new Intl.NumberFormat('en');
       let birth = null, today = localToday(), end = null, selected = null;
+      let downloadUrl = null, exportRequest = 0;
+      // Save a small clean document template before any of the day cells exist.
+      const exportTemplate = root.cloneNode(true);
       theme.value = root.dataset.theme;
       theme.addEventListener('change', () => {
         root.dataset.theme = theme.value;
@@ -501,6 +538,7 @@
       function render() {
         const stats = calendarStats(birth, today);
         end = stats.end;
+        $('calendar-birth').textContent = 'Birth date: ' + iso(birth);
         $('lived').textContent = number.format(stats.lived);
         $('ahead').textContent = number.format(stats.ahead);
         $('progress').textContent = stats.progress.toFixed(1) + '%';
@@ -529,6 +567,7 @@
         $('show').textContent = 'Update calendar';
         selected = null;
         selectDay(today);
+        updatePdfInfo();
       }
       function refresh() {
         const nextToday = localToday();
@@ -537,6 +576,9 @@
         today = nextToday;
         if (birth !== null && birth <= today) render();
         else if (birth !== null) {
+          exportRequest++;
+          clearDownload();
+          exportStatus('');
           birth = null; end = null; selected = null;
           days.replaceChildren();
           $('results').hidden = true;
@@ -550,12 +592,16 @@
         refresh();
         const candidate = parseBirth(...fields.map(input => input.value), today);
         if (candidate === null) {
-          showError('Enter a valid birth date from 1900 through today.');
+          showError('Enter a valid birth date from 1900 through today.' +
+            (birth === null ? '' : ' The calendar below still uses ' + iso(birth) + '.'));
           const invalid = fields.find(input => !input.validity.valid);
           (invalid || fields[0]).focus();
           return;
         }
         showError('');
+        exportRequest++;
+        clearDownload();
+        exportStatus('');
         birth = candidate;
         render();
       });
@@ -570,6 +616,12 @@
         if (!(event.key in offset) && !['Home', 'End'].includes(event.key)) return;
         event.preventDefault();
         const target = event.key === 'Home' ? birth : event.key === 'End' ? end - 1 : selected + offset[event.key];
+        // Vertical movement follows visual rows within a year, without jumping
+        // into a different column due to the shorter final row of a year.
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+          const year = new Date(selected * DAY_MS).getUTCFullYear();
+          if (target < ordinal(year,1,1) || target >= ordinal(year+1,1,1) || target < birth || target >= end) return;
+        }
         selectDay(Math.max(birth, Math.min(end - 1, target)), true);
       });
       $('jump').addEventListener('click', () => {
@@ -593,11 +645,38 @@
       updatePrintOptions();
       window.addEventListener('beforeprint',()=>{refresh();updatePrintOptions();});
       $('print').addEventListener('click', () => { refresh(); updatePrintOptions(); window.print(); });
+      function clearDownload() {
+        const link=$('export-download');
+        link.hidden=true;
+        link.removeAttribute('href');
+        link.removeAttribute('download');
+        if(downloadUrl!==null) {
+          URL.revokeObjectURL(downloadUrl);
+          downloadUrl=null;
+        }
+      }
       function downloadFile(blob,filename) {
-        const url=URL.createObjectURL(blob), link=document.createElement('a');
-        link.href=url;link.download=filename;
-        document.body.append(link);link.click();link.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        clearDownload();
+        downloadUrl=URL.createObjectURL(blob);
+        const link=$('export-download');
+        link.href=downloadUrl;
+        link.download=filename;
+        link.textContent='Download '+filename;
+        link.hidden=false;
+        // The visible link remains usable if an asynchronous automatic
+        // download is blocked by Safari or another browser.
+        try { link.click(); } catch (_) {}
+      }
+      window.addEventListener('pagehide',event=>{if(!event.persisted)clearDownload();});
+      function updatePdfInfo() {
+        if(birth===null)return;
+        const plan=exportPlan(exportYears(birth,today).length,options('pdf'));
+        const size=plan.pitch*.78*25.4/72;
+        $('export-pdf-size').textContent=plan.pages+' '+(plan.pages===1?'page':'pages')+
+          ' · '+size.toFixed(2)+' mm squares'+(size<1.2?' · Small print; choose multiple pages for easier marking.':'');
+      }
+      for(const id of ['export-paper','export-orientation','export-layout']) {
+        $(id).addEventListener('change',updatePdfInfo);
       }
       function exportStatus(message,error=false) {
         const el=$('export-status');
@@ -614,29 +693,36 @@
         try {
           refresh();
           if(birth===null)return;
+          exportRequest++;
           const scene=exportScene(birth,today,options('pdf'));
           downloadFile(new Blob([renderPdf(scene.pages)],{type:'application/pdf'}),'days-of-your-life.pdf');
-          exportStatus('PDF generated ('+scene.pages.length+' '+(scene.pages.length===1?'page':'pages')+').');
+          exportStatus('PDF ready ('+scene.pages.length+' '+(scene.pages.length===1?'page':'pages')+'). Use the download link if needed.');
         } catch(error) {exportStatus('Could not generate PDF. '+error.message,true);}
       });
       $('export-image').addEventListener('click',async()=>{
         if(birth===null)return;
         const button=$('export-image');button.disabled=true;
+        let snapshotBirth, snapshotToday;
+        const request=++exportRequest;
         try {
           refresh();
           if(birth===null)return;
+          snapshotBirth=birth; snapshotToday=today;
           const format=$('export-format').value, page=exportScene(birth,today,options('image')).pages[0];
           const blob=format==='svg'?new Blob([renderSvg(page)],{type:'image/svg+xml;charset=utf-8'}):
             await renderPng(page,document.createElement('canvas'));
+          if(request!==exportRequest||birth!==snapshotBirth||today!==snapshotToday)return;
           downloadFile(blob,'days-of-your-life.'+format);
-          exportStatus(format.toUpperCase()+' generated.');
-        } catch(error) {exportStatus('Could not generate image. '+error.message,true);}
+          exportStatus(format.toUpperCase()+' ready. Use the download link if needed.');
+        } catch(error) {if(request===exportRequest)exportStatus('Could not generate image. '+error.message,true);}
         finally {button.disabled=false;}
       });
       $('save').addEventListener('click', () => {
         refresh();
         if(birth===null)return;
-        const copy = root.cloneNode(true);
+        exportRequest++;
+        try {
+        const copy = exportTemplate.cloneNode(true);
         copy.dataset.birth = iso(birth);
         copy.dataset.defaultTheme = theme.value;
         copy.querySelector('#export-panel').hidden = true;
@@ -649,9 +735,13 @@
         copy.querySelector('#day-detail').textContent = '';
         copy.querySelector('#error').textContent = '';
         copy.querySelector('#error').hidden = true;
+        copy.querySelector('#export-download').hidden = true;
+        copy.querySelector('#export-download').removeAttribute('href');
+        copy.querySelector('#export-download').removeAttribute('download');
         const blob = new Blob(['<!doctype html>\n' + copy.outerHTML], { type: 'text/html;charset=utf-8' });
         downloadFile(blob,'days-of-your-life.html');
-        exportStatus('HTML generated.');
+        exportStatus('HTML ready. Use the download link if needed.');
+        } catch(error) {exportStatus('Could not generate HTML. '+error.message,true);}
       });
       if (root.dataset.birth) {
         const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(root.dataset.birth);

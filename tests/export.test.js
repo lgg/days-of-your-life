@@ -32,7 +32,7 @@ test('all PDF layouts contain every year and day once, inside the page', () => {
         const {pages,plan}=exportScene(b,today,{kind:'pdf',paper,orientation,layout});
         assert.equal(pages.length,plan.pages);
         if(layout==='single') assert.equal(pages.length,1);
-        else assert.ok(plan.pitch>=4.25);
+        else assert.ok(plan.pitch*.78*25.4/72>=1.5);
         assert.equal(pages[0].width>pages[0].height,orientation==='landscape');
         assert.equal(pages.flatMap(p=>p.years).join(','),exportYears(b,today).map(y=>y.year).join(','));
         assert.equal(pages.reduce((s,p)=>s+dayRects(p,false).length,0),calendarStats(b,today).end-b);
@@ -75,12 +75,14 @@ test('PDF is vector, has valid cross-reference offsets, stream sizes and page tr
 });
 test('PNG canvas renders full scene at 2x and handles encoding errors', async () => {
   const page=exportScene(birth,today,{kind:'image'}).pages[0];
-  let fills=0,strokes=0,labels=0;
-  const canvas={getContext:()=>({scale:(x,y)=>assert.deepEqual([x,y],[2,2]),fillRect:()=>fills++,strokeRect:()=>strokes++,fillText:()=>labels++}),toBlob:(fn,type)=>fn({type})};
+  let fills=0,strokes=0,labels=0,encodedWidth=0,encodedHeight=0;
+  const canvas={getContext:()=>({scale:(x,y)=>assert.deepEqual([x,y],[2,2]),fillRect:()=>fills++,strokeRect:()=>strokes++,fillText:()=>labels++}),toBlob:(fn,type)=>{encodedWidth=canvas.width;encodedHeight=canvas.height;fn({type,size:1})}};
   const blob=await renderPng(page,canvas);
   assert.equal(blob.type,'image/png');
-  assert.equal(canvas.width,Math.ceil(page.width*2));
-  assert.equal(canvas.height,Math.ceil(page.height*2));
+  assert.equal(encodedWidth,Math.ceil(page.width*2));
+  assert.equal(encodedHeight,Math.ceil(page.height*2));
+  assert.equal(canvas.width,0);
+  assert.equal(canvas.height,0);
   assert.equal(fills,page.rects.length);
   assert.equal(strokes,page.rects.filter(r=>r.stroke).length);
   assert.equal(labels,page.texts.length);
@@ -91,4 +93,22 @@ test('PNG canvas renders full scene at 2x and handles encoding errors', async ()
 test('oldest supported birth has an image below common mobile canvas limits', () => {
   const p=exportPlan(exportYears(ordinal(1900,1,1),today).length,{kind:'image'});
   assert.ok(p.width*2*p.height*2<=16777216);
+  assert.ok(p.width*2<=4096);
+  assert.ok(p.height*2<=4096);
+  assert.equal(p.panels,3);
+});
+
+test('oversized PNG rejects before allocating a canvas; SVG stays available', () => {
+  const page=exportScene(birth,today,{kind:'image'}).pages[0];
+  const canvas={getContext:()=>{throw Error('unexpected allocation')}};
+  assert.throws(()=>renderPng({...page,height:3000},canvas),/Choose SVG/);
+  assert.ok(renderSvg({...page,height:3000}).startsWith('<svg'));
+});
+test('native print removes transient hover and selection outlines', () => {
+  assert.match(html,/\.day:not\(\.outside\):hover, \.day\.selected, \.calendar:focus-visible \{ outline: none; \}/);
+});
+test('download fallback remains present and standalone export uses clean template', () => {
+  assert.match(html,/id="export-download"/);
+  assert.match(html,/const exportTemplate = root\.cloneNode\(true\)/);
+  assert.match(html,/const copy = exportTemplate\.cloneNode\(true\)/);
 });

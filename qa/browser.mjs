@@ -1,0 +1,113 @@
+// Optional real-browser QA: npm install --no-save --package-lock=false playwright
+// npx playwright install chromium firefox webkit
+// npm run test:browser
+import { chromium, firefox, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile, mkdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { mkdtemp } from 'node:fs/promises';
+
+const html = await readFile(new URL('../index.html', import.meta.url));
+const dir = await mkdtemp(join(tmpdir(), 'days-calendar-qa-'));
+const server = createServer((req,res)=>{
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  res.end(html);
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port;
+const engines={chromium,firefox,webkit};
+const requested=process.env.BROWSER ? [process.env.BROWSER] : Object.keys(engines);
+try {
+  for(const name of requested) {
+    const browser=await engines[name].launch({headless:true});
+    try {
+      const context=await browser.newContext({viewport:{width:1280,height:900},colorScheme:'dark',acceptDownloads:true});
+      const page=await context.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(String(error)));
+      await page.goto(url);
+      const bg=()=>page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+      assert.equal(await bg(),'rgb(0, 0, 0)');
+      await page.locator('#theme').selectOption('light');
+      assert.equal(await bg(),'rgb(255, 255, 255)');
+      await page.reload();
+      assert.equal(await page.locator('#theme').inputValue(),'light');
+      await page.locator('#theme').selectOption('system');
+      await page.emulateMedia({colorScheme:'light'});
+      assert.equal(await bg(),'rgb(255, 255, 255)');
+      await page.emulateMedia({colorScheme:'dark'});
+      assert.equal(await bg(),'rgb(0, 0, 0)');
+      await page.locator('#birth-day').fill('31');
+      await page.locator('#birth-month').fill('2');
+      await page.locator('#birth-year').fill('2000');
+      await page.locator('#show').click();
+      assert.equal(await page.locator('#error').isVisible(),true);
+      await page.locator('#birth-day').fill('29');
+      await page.locator('#show').click();
+      assert.equal(await page.locator('#results').isVisible(),true);
+      const count=await page.locator('[data-day]').count();
+      assert.ok(count>=29219&&count<=29221);
+      assert.equal(await page.locator('.day.today').count(),1);
+      await page.locator('#open-export').click();
+      assert.equal(await page.locator('#export-today').isChecked(),false);
+      async function download(id,extension) {
+        const event=page.waitForEvent('download');
+        await page.locator(id).click();
+        const d=await event;
+        assert.ok(d.suggestedFilename().endsWith(extension));
+        const path=join(dir,name+'-'+Math.random().toString(36).slice(2)+extension);
+        await d.saveAs(path);
+        return {path,data:await readFile(path)};
+      }
+      const pdf=await download('#export-pdf','.pdf');
+      assert.ok(pdf.data.toString('ascii',0,8).startsWith('%PDF-1.4'));
+      assert.ok(!pdf.data.includes(Buffer.from('(Today)')));
+      await page.locator('#export-format').selectOption('svg');
+      const svg=await download('#export-image','.svg');
+      assert.ok(svg.data.toString().startsWith('<svg'));
+      assert.ok(!svg.data.includes(Buffer.from('#ff7979')));
+      await page.locator('#export-today').check();
+      const red=await download('#export-image','.svg');
+      assert.ok(red.data.includes(Buffer.from('#ff7979')));
+      await page.locator('#export-today').uncheck();
+      await page.locator('#export-format').selectOption('png');
+      const png=await download('#export-image','.png');
+      assert.equal(png.data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+      assert.ok(png.data.readUInt32BE(16)<=4096&&png.data.readUInt32BE(20)<=4096);
+      const saved=await download('#save','.html');
+      assert.ok(saved.data.includes(Buffer.from('data-birth="2000-02-29"')));
+      const offline=await context.newPage();
+      offline.on('pageerror',error=>errors.push(String(error)));
+      await offline.goto('file://'+saved.path);
+      assert.equal(await offline.locator('[data-day]').count(),count);
+      assert.equal(await offline.locator('#export-today').isChecked(),false);
+      await offline.close();
+      for(const width of [320,390,768,1280]) {
+        await page.setViewportSize({width,height:900});
+        const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+        assert.equal(overflow,false,'horizontal overflow at '+width);
+      }
+      await page.emulateMedia({media:'print'});
+      assert.equal(await page.locator('.day.today').evaluate(el=>getComputedStyle(el).backgroundColor),
+        await page.locator('.day.future').first().evaluate(el=>getComputedStyle(el).backgroundColor));
+      assert.equal(await page.locator('.legend-today').isVisible(),false);
+      assert.equal(await bg(),'rgb(255, 255, 255)');
+      await page.emulateMedia({media:'screen'});
+      await page.locator('#open-export').click();
+      if(process.env.SCREENSHOTS==='1') {
+        const path=new URL('../qa/screenshots/',import.meta.url);
+        await mkdir(fileURLToPath(path),{recursive:true});
+        await page.locator('#theme').selectOption('light');
+        await page.screenshot({path:fileURLToPath(new URL(name+'-light.png',path))});
+        await page.locator('#theme').selectOption('dark');
+        await page.screenshot({path:fileURLToPath(new URL(name+'-dark.png',path))});
+      }
+      assert.deepEqual(errors,[]);
+      console.log(name+': passed');
+      await context.close();
+    } finally {await browser.close();}
+  }
+} finally {await new Promise(resolve=>server.close(resolve));}
