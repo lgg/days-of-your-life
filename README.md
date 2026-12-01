@@ -9,26 +9,37 @@ A minimal calendar where each square represents one day of your life.
 - Enter your birth date to see lived days, today, and future days on an 80-year reference calendar (not a lifespan prediction).
 - Light, true-black dark, and system themes; your theme preference is remembered.
 - Responsive layout, day details, keyboard navigation, and a shortcut to today.
-- Save a self-contained HTML copy that works offline and recalculates the calendar as time passes.
-- Print-friendly calendar.
 - No account, analytics, network requests for calendar generation, or runtime dependencies.
+
+## Export and print
+
+Open **Export** after generating a calendar.
+
+| Format | Options |
+| --- | --- |
+| PDF | Vector output, A4/A3, portrait/landscape, single-page overview or larger multi-page layout |
+| PNG | Full calendar at 2× resolution, current/light/dark theme |
+| SVG | Scalable full-calendar image, current/light/dark theme |
+| HTML | Standalone interactive offline calendar; date markers update automatically |
+| Print | Browser printing, with paper settings controlled by the print dialog |
+
+**Highlight today** is off by default for PDF, PNG, SVG and Print. Today becomes an empty square, so printed calendars can be marked by hand without a permanently red day. Enable it if you want the red marker in a snapshot. Statistics are optional for static exports. PDFs use an ink-friendly white background; image exports follow the selected image theme.
 
 ## Run locally
 
 Open `index.html` in your browser. No build step or installation is required.
 
-To run the calendar logic tests using Node.js 18 or newer:
+To run the calendar and export logic tests using Node.js 18 or newer:
 
 ```sh
 npm test
 ```
 
-## Roadmap
+## Remaining verification
 
-- [ ] Print-ready PDF export (A4/A3, vector output, single- and multi-page layouts).
-- [ ] Full-calendar image export (high-resolution PNG and scalable SVG, light/dark options).
 - [ ] Verify on physical iOS and Android phones and tablets, including printing and downloads.
-- [ ] Add export regression tests and update screenshots for both themes.
+- [ ] Verify actual rendering and downloads in Chrome, Firefox and Safari.
+- [ ] Update screenshots for both themes.
 
 Track progress and acceptance criteria in [Roadmap #1](https://github.com/lgg/days-of-your-life/issues/1).
 

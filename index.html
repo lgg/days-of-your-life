@@ -130,6 +130,22 @@
       .year-grid { gap: 1px; }
       .day.selected { outline: none; }
     }
+
+    .export-panel { border-block: 1px solid var(--line); padding: 14px 0; margin: 12px 0 20px; }
+    .export-panel summary { cursor: pointer; font-weight: 550; }
+    .export-options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin: 14px 0; }
+    .export-check { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+    .export-check input { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--button-bg); }
+    .export-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 12px; }
+    .export-group h3 { font-size: 13px; font-weight: 600; width: 100%; margin: 0; }
+    #export-status { margin-top: 10px; }
+    #export-status[data-error="true"] { color: var(--accent); }
+    @media print {
+      :root:not([data-print-today="true"]) .day.today { background: var(--future); border-color: var(--cell-border); }
+      :root:not([data-print-today="true"]) .legend-today { display: none; }
+      :root:not([data-print-today="true"]) .year.is-current .year-label { color: var(--muted); font-weight: normal; }
+      :root[data-print-summary="false"] .summary { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -167,13 +183,41 @@
         <h2 id="calendar-title">Your calendar</h2>
         <div class="actions no-print">
           <button type="button" id="jump">Go to today</button>
-          <button type="button" id="save">Save HTML</button>
-          <button type="button" id="print">Print</button>
+          <button type="button" id="open-export" aria-expanded="false" aria-controls="export-panel">Export</button>
         </div>
       </div>
+
+      <section id="export-panel" class="export-panel no-print" hidden aria-label="Export options">
+        <p class="note">Export the full calendar. All files are generated on your device.</p>
+        <div class="export-options">
+          <label class="export-check"><input type="checkbox" id="export-today">Highlight today</label>
+          <label class="export-check"><input type="checkbox" id="export-summary" checked>Include statistics</label>
+        </div>
+        <p class="note">When highlighting is off, today is an empty square, ready to be marked by hand. Single-page PDF fits the full calendar; use multiple pages for larger squares.</p>
+        <div class="export-group">
+          <h3>PDF for printing</h3>
+          <label class="field">Paper<select id="export-paper"><option>A4</option><option>A3</option></select></label>
+          <label class="field">Orientation<select id="export-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+          <label class="field">Layout<select id="export-layout"><option value="single">Single page</option><option value="multi">Multiple pages</option></select></label>
+          <button type="button" id="export-pdf">Export PDF</button>
+        </div>
+        <div class="export-group">
+          <h3>Image</h3>
+          <label class="field">Format<select id="export-format"><option value="png">PNG (2×)</option><option value="svg">SVG (vector)</option></select></label>
+          <label class="field">Theme<select id="export-theme"><option value="current">Current</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <button type="button" id="export-image">Export image</button>
+        </div>
+        <div class="export-group">
+          <h3>Other formats</h3>
+          <button type="button" id="save">Save HTML</button>
+          <button type="button" id="print">Print</button>
+          <span class="note">HTML remains interactive; today's marker updates automatically.</span>
+        </div>
+        <p class="note" id="export-status" role="status" hidden></p>
+      </section>
       <div class="legend">
         <span><i class="key past" aria-hidden="true"></i>Lived</span>
-        <span><i class="key today" aria-hidden="true"></i>Today</span>
+        <span class="legend-today"><i class="key today" aria-hidden="true"></i>Today</span>
         <span><i class="key future" aria-hidden="true"></i>Ahead</span>
       </div>
       <p class="note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
@@ -223,6 +267,193 @@
         progress: (today - birth) / (reference - birth) * 100,
         end: Math.max(reference, today + 1)
       };
+    }
+  </script>
+  <script id="export-core">
+    'use strict';
+    const EXPORT_COLUMNS = 74;
+    const EXPORT_ROWS = 5;
+    const EXPORT_PALETTES = {
+      light: { bg: '#ffffff', fg: '#171717', muted: '#555555', past: '#343434', future: '#ffffff', border: '#999999', today: '#b52d34' },
+      dark: { bg: '#000000', fg: '#f0f0f0', muted: '#aaaaaa', past: '#d3d3d3', future: '#111111', border: '#666666', today: '#ff7979' }
+    };
+    function exportYears(birth, today) {
+      const end = calendarStats(birth, today).end;
+      const firstYear = new Date(birth * DAY_MS).getUTCFullYear();
+      const lastYear = new Date((end - 1) * DAY_MS).getUTCFullYear();
+      return Array.from({length: lastYear - firstYear + 1}, (_, i) => {
+        const year = firstYear + i, first = ordinal(year, 1, 1);
+        return { year, first, start: Math.max(first, birth), end: Math.min(ordinal(year + 1, 1, 1), end) };
+      });
+    }
+    function exportState(day, today, highlight = false) {
+      return day < today ? 'past' : day === today && highlight ? 'today' : 'future';
+    }
+    function exportPlan(count, options = {}) {
+      if (!Number.isInteger(count) || count < 1) throw Error('Empty calendar');
+      if (options.kind === 'image') {
+        const panels = 2, rows = Math.ceil(count / panels), pitch = 7, margin = 20;
+        return {width: 2 * margin + panels * (79 * pitch) + (panels - 1) * 18,
+          height: 2 * margin + 78 + rows * (6 * pitch), margin, header: 78,
+          panels, rows, pitch, gap: 18, pages: 1};
+      }
+      const mm = options.paper === 'A3' ? [297, 420] : [210, 297];
+      if (options.orientation === 'landscape') mm.reverse();
+      const [width, height] = mm.map(v => v * 72 / 25.4);
+      const margin = 30, header = 66, gap = 12;
+      const availableWidth = width - 2 * margin, availableHeight = height - 2 * margin - header;
+      let best = null;
+      for (let panels = 1; panels <= Math.min(count, 5); panels++) {
+        const maxPitch = (availableWidth - (panels - 1) * gap) / (panels * 79);
+        let rows, pitch, pages;
+        if (options.layout === 'multi') {
+          // Aim for cells at least 1.5 mm wide including spacing.
+          pitch = Math.min(maxPitch, 6);
+          if (pitch < 4.25) continue;
+          rows = Math.min(Math.ceil(count / panels), Math.floor(availableHeight / (6 * pitch)));
+          if (rows < 1) continue;
+          pages = Math.ceil(count / (panels * rows));
+        } else {
+          rows = Math.ceil(count / panels);
+          pitch = Math.min(maxPitch, availableHeight / (6 * rows));
+          pages = 1;
+        }
+        const candidate = {width,height,margin,header,panels,rows,pitch,gap,pages};
+        if (!best || (options.layout === 'multi' ?
+          pages < best.pages || (pages === best.pages && pitch > best.pitch) :
+          pitch > best.pitch)) best = candidate;
+      }
+      if (!best) throw Error('No printable layout');
+      return best;
+    }
+    function exportScene(birth, today, options = {}) {
+      const years = exportYears(birth, today);
+      const plan = exportPlan(years.length, options);
+      const palette = EXPORT_PALETTES[options.theme === 'dark' ? 'dark' : 'light'];
+      const stats = calendarStats(birth, today);
+      const highlight = options.highlight === true;
+      const includeSummary = options.summary !== false;
+      const pages = [];
+      for (let pageIndex = 0; pageIndex < plan.pages; pageIndex++) {
+        const rects = [], texts = [];
+        const rect = (x,y,w,h,fill,stroke=null,line=0) => rects.push({x,y,w,h,fill,stroke,line});
+        const text = (x,y,size,value,color=palette.fg) => texts.push({x,y,size,value,color});
+        const {margin,header,panels,rows,pitch,gap,width,height} = plan;
+        rect(0,0,width,height,palette.bg);
+        text(margin,margin+13,14,'Days of your life');
+        if (includeSummary) {
+          text(margin,margin+27,9,
+            stats.lived.toLocaleString('en-US')+' days lived  /  '+stats.ahead.toLocaleString('en-US')+
+            ' days ahead  /  '+stats.progress.toFixed(1)+'% of 80-year reference',palette.muted);
+        }
+        let lx=margin;
+        for (const [label,state,advance] of [['Lived','past',49],['Today','today',51],['Ahead','future',50]]) {
+          if (state==='today' && !highlight) continue;
+          rect(lx,margin+36,7,7,palette[state],state==='future'?palette.border:null,0.6);
+          text(lx+11,margin+42,8,label,palette.muted);
+          lx+=advance;
+        }
+        text(margin,margin+55,8,'80-year reference, not a lifespan prediction.',palette.muted);
+        if (plan.pages > 1) text(width-margin-48,margin+13,8,(pageIndex+1)+' / '+plan.pages,palette.muted);
+        const slice = years.slice(pageIndex * panels * rows,(pageIndex+1)*panels*rows);
+        const cell = pitch * .78, line = Math.min(.5,pitch*.12);
+        slice.forEach((year,index) => {
+          const panel = Math.floor(index / rows), row = index % rows;
+          const x = margin + panel * (79*pitch+gap);
+          const y = margin + header + row * 6*pitch;
+          text(x,y+Math.max(pitch,2.4),Math.min(11,pitch*1.12),String(year.year),palette.muted);
+          for (let day=year.start;day<year.end;day++) {
+            const offset=day-year.first,state=exportState(day,today,highlight);
+            rect(x+5*pitch+(offset%EXPORT_COLUMNS)*pitch,y+Math.floor(offset/EXPORT_COLUMNS)*pitch,
+              cell,cell,palette[state],state==='future'?palette.border:null,line);
+          }
+        });
+        pages.push({width,height,rects,texts,years:slice.map(y=>y.year)});
+      }
+      return {pages,plan};
+    }
+    const exportNumber = value => String(Math.round(value * 1000) / 1000);
+    function escapeXml(value) {
+      return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+    }
+    function renderSvg(page) {
+      const n=exportNumber;
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="'+n(page.width)+'" height="'+n(page.height)+
+        '" viewBox="0 0 '+n(page.width)+' '+n(page.height)+'" role="img" aria-label="Days of your life calendar">'+
+        '<title>Days of your life</title>'+
+        page.rects.map(r=>'<rect x="'+n(r.x)+'" y="'+n(r.y)+'" width="'+n(r.w)+'" height="'+n(r.h)+
+          '" fill="'+r.fill+'"'+(r.stroke?' stroke="'+r.stroke+'" stroke-width="'+n(r.line)+'"':'')+'/>').join('')+
+        page.texts.map(t=>'<text x="'+n(t.x)+'" y="'+n(t.y)+'" font-size="'+n(t.size)+
+          '" font-family="Arial, Helvetica, sans-serif" fill="'+t.color+'">'+escapeXml(t.value)+'</text>').join('')+'</svg>';
+    }
+    function pdfColor(hex) {
+      return [1,3,5].map(i=>exportNumber(parseInt(hex.slice(i,i+2),16)/255)).join(' ');
+    }
+    function pdfText(value) {
+      return String(value).replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\$&');
+    }
+    function pdfStream(page) {
+      const n=exportNumber, ops=[];
+      // Batch rectangles by fill/stroke to reduce file size. Day squares do not overlap.
+      const background=page.rects[0];
+      ops.push(pdfColor(background.fill)+' rg 0 0 '+n(page.width)+' '+n(page.height)+' re f');
+      const groups=new Map();
+      for (const r of page.rects.slice(1)) {
+        const key=[r.fill,r.stroke||'',r.line].join('|');
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(r);
+      }
+      for(const group of groups.values()) {
+        const r=group[0];
+        ops.push(pdfColor(r.fill)+' rg'+(r.stroke?' '+pdfColor(r.stroke)+' RG '+n(r.line)+' w':''));
+        // Bound path lengths for older PDF renderers.
+        for(let i=0;i<group.length;i+=512) {
+          ops.push(group.slice(i,i+512).map(v=>[n(v.x),n(page.height-v.y-v.h),n(v.w),n(v.h),'re'].join(' ')).join('\n'));
+          ops.push(r.stroke?'B':'f');
+        }
+      }
+      for(const t of page.texts) {
+        ops.push('BT /F1 '+n(t.size)+' Tf '+pdfColor(t.color)+' rg 1 0 0 1 '+n(t.x)+' '+n(page.height-t.y)+' Tm ('+pdfText(t.value)+') Tj ET');
+      }
+      return ops.join('\n')+'\n';
+    }
+    function renderPdf(pages) {
+      if(!pages.length)throw Error('Empty PDF');
+      // PDF uses only ASCII; string lengths equal byte offsets.
+      const objects=['<< /Type /Catalog /Pages 2 0 R >>','',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+      const kids=[];
+      for(const page of pages) {
+        const pageId=objects.length+1, streamId=pageId+1;
+        kids.push(pageId+' 0 R');
+        const stream=pdfStream(page);
+        objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+exportNumber(page.width)+' '+exportNumber(page.height)+
+          '] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamId+' 0 R >>',
+          '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+      }
+      objects[1]='<< /Type /Pages /Count '+pages.length+' /Kids ['+kids.join(' ')+'] >>';
+      let file='%PDF-1.4\n', offsets=[0];
+      objects.forEach((object,i)=>{offsets.push(file.length);file+=(i+1)+' 0 obj\n'+object+'\nendobj\n';});
+      const xref=file.length;
+      file+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n';
+      for(const offset of offsets.slice(1))file+=String(offset).padStart(10,'0')+' 00000 n \n';
+      file+='trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+      return file;
+    }
+    function renderPng(page, canvas) {
+      const scale=2;
+      canvas.width=Math.ceil(page.width*scale);
+      canvas.height=Math.ceil(page.height*scale);
+      const ctx=canvas.getContext('2d');
+      if(!ctx)throw Error('Canvas is unavailable');
+      ctx.scale(scale,scale);
+      for(const r of page.rects) {
+        ctx.fillStyle=r.fill;ctx.fillRect(r.x,r.y,r.w,r.h);
+        if(r.stroke) {ctx.strokeStyle=r.stroke;ctx.lineWidth=r.line;ctx.strokeRect(r.x,r.y,r.w,r.h);}
+      }
+      ctx.textBaseline='alphabetic';
+      for(const t of page.texts) {ctx.fillStyle=t.color;ctx.font=t.size+'px Arial, Helvetica, sans-serif';ctx.fillText(t.value,t.x,t.y);}
+      return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG encoding failed')),'image/png'));
     }
   </script>
   <script>
@@ -305,6 +536,13 @@
         if (nextToday === today) return;
         today = nextToday;
         if (birth !== null && birth <= today) render();
+        else if (birth !== null) {
+          birth = null; end = null; selected = null;
+          days.replaceChildren();
+          $('results').hidden = true;
+          $('show').textContent = 'Show calendar';
+          showError('The selected birth date is after today.');
+        }
       }
       $('birth-year').max = new Date(today * DAY_MS).getUTCFullYear();
       $('birth-form').addEventListener('submit', event => {
@@ -339,26 +577,81 @@
         days.focus({ preventScroll: true });
         selectDay(today, true);
       });
-      $('print').addEventListener('click', () => { refresh(); window.print(); });
+      const panel=$('export-panel'), highlight=$('export-today'), includeSummary=$('export-summary');
+      $('open-export').addEventListener('click', () => {
+        panel.hidden=!panel.hidden;
+        $('open-export').setAttribute('aria-expanded',String(!panel.hidden));
+      });
+      function updatePrintOptions() {
+        root.dataset.printToday=String(highlight.checked);
+        root.dataset.printSummary=String(includeSummary.checked);
+      }
+      highlight.checked=false;
+      includeSummary.checked=true;
+      highlight.addEventListener('change',updatePrintOptions);
+      includeSummary.addEventListener('change',updatePrintOptions);
+      updatePrintOptions();
+      window.addEventListener('beforeprint',()=>{refresh();updatePrintOptions();});
+      $('print').addEventListener('click', () => { refresh(); updatePrintOptions(); window.print(); });
+      function downloadFile(blob,filename) {
+        const url=URL.createObjectURL(blob), link=document.createElement('a');
+        link.href=url;link.download=filename;
+        document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+      }
+      function exportStatus(message,error=false) {
+        const el=$('export-status');
+        el.hidden=!message;el.textContent=message;el.dataset.error=String(error);
+      }
+      function options(kind) {
+        return {kind,highlight:highlight.checked,summary:includeSummary.checked,
+          paper:$('export-paper').value,orientation:$('export-orientation').value,layout:$('export-layout').value,
+          theme:kind==='pdf'?'light':$('export-theme').value==='current'?
+            (getComputedStyle(root).colorScheme==='dark'?'dark':'light'):$('export-theme').value};
+      }
+      $('export-pdf').addEventListener('click',()=>{
+        if(birth===null)return;
+        try {
+          refresh();
+          if(birth===null)return;
+          const scene=exportScene(birth,today,options('pdf'));
+          downloadFile(new Blob([renderPdf(scene.pages)],{type:'application/pdf'}),'days-of-your-life.pdf');
+          exportStatus('PDF generated ('+scene.pages.length+' '+(scene.pages.length===1?'page':'pages')+').');
+        } catch(error) {exportStatus('Could not generate PDF. '+error.message,true);}
+      });
+      $('export-image').addEventListener('click',async()=>{
+        if(birth===null)return;
+        const button=$('export-image');button.disabled=true;
+        try {
+          refresh();
+          if(birth===null)return;
+          const format=$('export-format').value, page=exportScene(birth,today,options('image')).pages[0];
+          const blob=format==='svg'?new Blob([renderSvg(page)],{type:'image/svg+xml;charset=utf-8'}):
+            await renderPng(page,document.createElement('canvas'));
+          downloadFile(blob,'days-of-your-life.'+format);
+          exportStatus(format.toUpperCase()+' generated.');
+        } catch(error) {exportStatus('Could not generate image. '+error.message,true);}
+        finally {button.disabled=false;}
+      });
       $('save').addEventListener('click', () => {
         refresh();
+        if(birth===null)return;
         const copy = root.cloneNode(true);
         copy.dataset.birth = iso(birth);
         copy.dataset.defaultTheme = theme.value;
+        copy.querySelector('#export-panel').hidden = true;
+        copy.querySelector('#open-export').setAttribute('aria-expanded','false');
+        copy.querySelector('#export-status').hidden = true;
+        copy.querySelector('#export-status').textContent = '';
+        copy.querySelector('#export-image').removeAttribute('disabled');
         copy.querySelector('#days').replaceChildren();
         copy.querySelector('#results').hidden = true;
         copy.querySelector('#day-detail').textContent = '';
         copy.querySelector('#error').textContent = '';
         copy.querySelector('#error').hidden = true;
         const blob = new Blob(['<!doctype html>\n' + copy.outerHTML], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'days-of-your-life.html';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        downloadFile(blob,'days-of-your-life.html');
+        exportStatus('HTML generated.');
       });
       if (root.dataset.birth) {
         const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(root.dataset.birth);
