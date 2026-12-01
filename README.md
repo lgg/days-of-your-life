@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.2-555555" alt="Version 2.6.2"></a>
+    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.3-555555" alt="Version 2.6.3"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007ec6" alt="MIT license"></a>
     <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/platform-browser-555555" alt="Browser"></a>
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -52,7 +52,7 @@ Your target age is a personal reference, not a prediction of lifespan.
 | **Life statistics** | Days and years lived and remaining, reference percentage, and remaining winters in Russian. Years are displayed to one decimal place. |
 | **Calendar navigation** | Select any square, navigate with the keyboard, jump to today, or find a date or numbered day (birth date = day 1). |
 | **Light and dark themes** | White and true-black themes, automatically matching your system until you manually switch. |
-| **Localization** | English and Russian, automatic browser-language detection, localized dates, numbers and exports. The locale registry is designed for additional languages. |
+| **Localization** | English and Russian, automatic browser-language detection, bundled SVG flag icons, localized dates, numbers and exports. The locale registry is designed for additional languages. |
 | **Population comparison** | Optional sex and region, with a sourced life-expectancy benchmark independent of your target. |
 | **Export and print** | Download PDF, PNG, SVG or standalone HTML; print directly from the browser. |
 | **Local preferences** | Restore your last valid calendar and preferences automatically. Reset them with the header icon. |
@@ -156,7 +156,7 @@ Set `BROWSER=chromium` to select an engine and `SCREENSHOTS=1` to save screensho
 
 </details>
 
-See [Roadmap & verification #1](https://github.com/lgg/days-of-your-life/issues/1) for remaining browser, device and screenshot checks.
+See [completed roadmap #1](https://github.com/lgg/days-of-your-life/issues/1) for implementation history. Browser QA remains available as an optional development check.
 
 ## Credits and license
 

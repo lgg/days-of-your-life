@@ -349,6 +349,10 @@
         }
       }
     };
+    const FLAG_SVGS = {"ru":"<svg class=\"flag-svg\" viewBox=\"0 0 30 20\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"30\" height=\"20\" fill=\"#fff\"/><rect y=\"6.6667\" width=\"30\" height=\"13.3333\" fill=\"#0039a6\"/><rect y=\"13.3333\" width=\"30\" height=\"6.6667\" fill=\"#d52b1e\"/></svg>","en":"<svg class=\"flag-svg\" viewBox=\"0 0 24.7 13\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"24.7\" height=\"13\" fill=\"#fff\"/><rect y=\"0\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect y=\"2\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect y=\"4\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect y=\"6\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect y=\"8\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect y=\"10\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect y=\"12\" width=\"24.7\" height=\"1\" fill=\"#b22234\"/><rect width=\"9.88\" height=\"7\" fill=\"#3c3b6e\"/><g fill=\"#fff\"><path d=\"M0.780 0.089L0.851 0.292L1.065 0.296L0.894 0.426L0.956 0.632L0.780 0.509L0.604 0.632L0.666 0.426L0.495 0.296L0.709 0.292Z\"/><path d=\"M2.340 0.089L2.411 0.292L2.625 0.296L2.454 0.426L2.516 0.632L2.340 0.509L2.164 0.632L2.226 0.426L2.055 0.296L2.269 0.292Z\"/><path d=\"M3.900 0.089L3.971 0.292L4.185 0.296L4.014 0.426L4.076 0.632L3.900 0.509L3.724 0.632L3.786 0.426L3.615 0.296L3.829 0.292Z\"/><path d=\"M5.460 0.089L5.531 0.292L5.745 0.296L5.574 0.426L5.636 0.632L5.460 0.509L5.284 0.632L5.346 0.426L5.175 0.296L5.389 0.292Z\"/><path d=\"M7.020 0.089L7.091 0.292L7.305 0.296L7.134 0.426L7.196 0.632L7.020 0.509L6.844 0.632L6.906 0.426L6.735 0.296L6.949 0.292Z\"/><path d=\"M8.580 0.089L8.651 0.292L8.865 0.296L8.694 0.426L8.756 0.632L8.580 0.509L8.404 0.632L8.466 0.426L8.295 0.296L8.509 0.292Z\"/><path d=\"M1.560 0.867L1.631 1.070L1.845 1.074L1.674 1.204L1.736 1.409L1.560 1.287L1.384 1.409L1.446 1.204L1.275 1.074L1.489 1.070Z\"/><path d=\"M3.120 0.867L3.191 1.070L3.405 1.074L3.234 1.204L3.296 1.409L3.120 1.287L2.944 1.409L3.006 1.204L2.835 1.074L3.049 1.070Z\"/><path d=\"M4.680 0.867L4.751 1.070L4.965 1.074L4.794 1.204L4.856 1.409L4.680 1.287L4.504 1.409L4.566 1.204L4.395 1.074L4.609 1.070Z\"/><path d=\"M6.240 0.867L6.311 1.070L6.525 1.074L6.354 1.204L6.416 1.409L6.240 1.287L6.064 1.409L6.126 1.204L5.955 1.074L6.169 1.070Z\"/><path d=\"M7.800 0.867L7.871 1.070L8.085 1.074L7.914 1.204L7.976 1.409L7.800 1.287L7.624 1.409L7.686 1.204L7.515 1.074L7.729 1.070Z\"/><path d=\"M0.780 1.644L0.851 1.847L1.065 1.852L0.894 1.982L0.956 2.187L0.780 2.064L0.604 2.187L0.666 1.982L0.495 1.852L0.709 1.847Z\"/><path d=\"M2.340 1.644L2.411 1.847L2.625 1.852L2.454 1.982L2.516 2.187L2.340 2.064L2.164 2.187L2.226 1.982L2.055 1.852L2.269 1.847Z\"/><path d=\"M3.900 1.644L3.971 1.847L4.185 1.852L4.014 1.982L4.076 2.187L3.900 2.064L3.724 2.187L3.786 1.982L3.615 1.852L3.829 1.847Z\"/><path d=\"M5.460 1.644L5.531 1.847L5.745 1.852L5.574 1.982L5.636 2.187L5.460 2.064L5.284 2.187L5.346 1.982L5.175 1.852L5.389 1.847Z\"/><path d=\"M7.020 1.644L7.091 1.847L7.305 1.852L7.134 1.982L7.196 2.187L7.020 2.064L6.844 2.187L6.906 1.982L6.735 1.852L6.949 1.847Z\"/><path d=\"M8.580 1.644L8.651 1.847L8.865 1.852L8.694 1.982L8.756 2.187L8.580 2.064L8.404 2.187L8.466 1.982L8.295 1.852L8.509 1.847Z\"/><path d=\"M1.560 2.422L1.631 2.625L1.845 2.630L1.674 2.759L1.736 2.965L1.560 2.842L1.384 2.965L1.446 2.759L1.275 2.630L1.489 2.625Z\"/><path d=\"M3.120 2.422L3.191 2.625L3.405 2.630L3.234 2.759L3.296 2.965L3.120 2.842L2.944 2.965L3.006 2.759L2.835 2.630L3.049 2.625Z\"/><path d=\"M4.680 2.422L4.751 2.625L4.965 2.630L4.794 2.759L4.856 2.965L4.680 2.842L4.504 2.965L4.566 2.759L4.395 2.630L4.609 2.625Z\"/><path d=\"M6.240 2.422L6.311 2.625L6.525 2.630L6.354 2.759L6.416 2.965L6.240 2.842L6.064 2.965L6.126 2.759L5.955 2.630L6.169 2.625Z\"/><path d=\"M7.800 2.422L7.871 2.625L8.085 2.630L7.914 2.759L7.976 2.965L7.800 2.842L7.624 2.965L7.686 2.759L7.515 2.630L7.729 2.625Z\"/><path d=\"M0.780 3.200L0.851 3.403L1.065 3.407L0.894 3.537L0.956 3.743L0.780 3.620L0.604 3.743L0.666 3.537L0.495 3.407L0.709 3.403Z\"/><path d=\"M2.340 3.200L2.411 3.403L2.625 3.407L2.454 3.537L2.516 3.743L2.340 3.620L2.164 3.743L2.226 3.537L2.055 3.407L2.269 3.403Z\"/><path d=\"M3.900 3.200L3.971 3.403L4.185 3.407L4.014 3.537L4.076 3.743L3.900 3.620L3.724 3.743L3.786 3.537L3.615 3.407L3.829 3.403Z\"/><path d=\"M5.460 3.200L5.531 3.403L5.745 3.407L5.574 3.537L5.636 3.743L5.460 3.620L5.284 3.743L5.346 3.537L5.175 3.407L5.389 3.403Z\"/><path d=\"M7.020 3.200L7.091 3.403L7.305 3.407L7.134 3.537L7.196 3.743L7.020 3.620L6.844 3.743L6.906 3.537L6.735 3.407L6.949 3.403Z\"/><path d=\"M8.580 3.200L8.651 3.403L8.865 3.407L8.694 3.537L8.756 3.743L8.580 3.620L8.404 3.743L8.466 3.537L8.295 3.407L8.509 3.403Z\"/><path d=\"M1.560 3.978L1.631 4.181L1.845 4.185L1.674 4.315L1.736 4.520L1.560 4.398L1.384 4.520L1.446 4.315L1.275 4.185L1.489 4.181Z\"/><path d=\"M3.120 3.978L3.191 4.181L3.405 4.185L3.234 4.315L3.296 4.520L3.120 4.398L2.944 4.520L3.006 4.315L2.835 4.185L3.049 4.181Z\"/><path d=\"M4.680 3.978L4.751 4.181L4.965 4.185L4.794 4.315L4.856 4.520L4.680 4.398L4.504 4.520L4.566 4.315L4.395 4.185L4.609 4.181Z\"/><path d=\"M6.240 3.978L6.311 4.181L6.525 4.185L6.354 4.315L6.416 4.520L6.240 4.398L6.064 4.520L6.126 4.315L5.955 4.185L6.169 4.181Z\"/><path d=\"M7.800 3.978L7.871 4.181L8.085 4.185L7.914 4.315L7.976 4.520L7.800 4.398L7.624 4.520L7.686 4.315L7.515 4.185L7.729 4.181Z\"/><path d=\"M0.780 4.756L0.851 4.958L1.065 4.963L0.894 5.093L0.956 5.298L0.780 5.176L0.604 5.298L0.666 5.093L0.495 4.963L0.709 4.958Z\"/><path d=\"M2.340 4.756L2.411 4.958L2.625 4.963L2.454 5.093L2.516 5.298L2.340 5.176L2.164 5.298L2.226 5.093L2.055 4.963L2.269 4.958Z\"/><path d=\"M3.900 4.756L3.971 4.958L4.185 4.963L4.014 5.093L4.076 5.298L3.900 5.176L3.724 5.298L3.786 5.093L3.615 4.963L3.829 4.958Z\"/><path d=\"M5.460 4.756L5.531 4.958L5.745 4.963L5.574 5.093L5.636 5.298L5.460 5.176L5.284 5.298L5.346 5.093L5.175 4.963L5.389 4.958Z\"/><path d=\"M7.020 4.756L7.091 4.958L7.305 4.963L7.134 5.093L7.196 5.298L7.020 5.176L6.844 5.298L6.906 5.093L6.735 4.963L6.949 4.958Z\"/><path d=\"M8.580 4.756L8.651 4.958L8.865 4.963L8.694 5.093L8.756 5.298L8.580 5.176L8.404 5.298L8.466 5.093L8.295 4.963L8.509 4.958Z\"/><path d=\"M1.560 5.533L1.631 5.736L1.845 5.741L1.674 5.870L1.736 6.076L1.560 5.953L1.384 6.076L1.446 5.870L1.275 5.741L1.489 5.736Z\"/><path d=\"M3.120 5.533L3.191 5.736L3.405 5.741L3.234 5.870L3.296 6.076L3.120 5.953L2.944 6.076L3.006 5.870L2.835 5.741L3.049 5.736Z\"/><path d=\"M4.680 5.533L4.751 5.736L4.965 5.741L4.794 5.870L4.856 6.076L4.680 5.953L4.504 6.076L4.566 5.870L4.395 5.741L4.609 5.736Z\"/><path d=\"M6.240 5.533L6.311 5.736L6.525 5.741L6.354 5.870L6.416 6.076L6.240 5.953L6.064 6.076L6.126 5.870L5.955 5.741L6.169 5.736Z\"/><path d=\"M7.800 5.533L7.871 5.736L8.085 5.741L7.914 5.870L7.976 6.076L7.800 5.953L7.624 6.076L7.686 5.870L7.515 5.741L7.729 5.736Z\"/><path d=\"M0.780 6.311L0.851 6.514L1.065 6.518L0.894 6.648L0.956 6.854L0.780 6.731L0.604 6.854L0.666 6.648L0.495 6.518L0.709 6.514Z\"/><path d=\"M2.340 6.311L2.411 6.514L2.625 6.518L2.454 6.648L2.516 6.854L2.340 6.731L2.164 6.854L2.226 6.648L2.055 6.518L2.269 6.514Z\"/><path d=\"M3.900 6.311L3.971 6.514L4.185 6.518L4.014 6.648L4.076 6.854L3.900 6.731L3.724 6.854L3.786 6.648L3.615 6.518L3.829 6.514Z\"/><path d=\"M5.460 6.311L5.531 6.514L5.745 6.518L5.574 6.648L5.636 6.854L5.460 6.731L5.284 6.854L5.346 6.648L5.175 6.518L5.389 6.514Z\"/><path d=\"M7.020 6.311L7.091 6.514L7.305 6.518L7.134 6.648L7.196 6.854L7.020 6.731L6.844 6.854L6.906 6.648L6.735 6.518L6.949 6.514Z\"/><path d=\"M8.580 6.311L8.651 6.514L8.865 6.518L8.694 6.648L8.756 6.854L8.580 6.731L8.404 6.854L8.466 6.648L8.295 6.518L8.509 6.514Z\"/></g></svg>"};
+    function flagSvg(code) {
+      return Object.prototype.hasOwnProperty.call(FLAG_SVGS,code)?FLAG_SVGS[code]:null;
+    }
     function languageCode(value) {
       const code=String(value||'').toLowerCase().split(/[-_]/)[0];
       return Object.prototype.hasOwnProperty.call(LOCALES,code)?code:null;
@@ -481,7 +485,7 @@
     .header-controls :focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     .theme svg, #reset-settings svg { width: 22px; height: 22px; display: block; }
     .flag { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-    .flag-svg { width: 24px; height: 16px; display: block; }
+    .flag-svg { width: 26px; height: 18px; display: block; border-radius: 1px; }
     .language-menu { position: absolute; z-index: 3; right: 0; top: 100%; padding: 5px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; min-width: max-content; }
     .language-menu button { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: flex-start; padding: 5px 10px; white-space: nowrap; }
     .summary .stat { flex: 1 1 130px; max-width: 175px; min-width: 105px; }
@@ -576,6 +580,8 @@
     a:hover { color: var(--fg); }
     @media (max-width: 760px) {
       :root { --columns: 37; }
+      .calendar-heading { flex-direction: column; align-items: center; text-align: center; }
+      .calendar-heading .actions, .legend { justify-content: center; }
       .page { padding: 20px 16px; }
       h1 { margin-top: 30px; }
       .year { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
@@ -588,7 +594,7 @@
       .fields .field input, .fields #birth-year, .fields #reference-age { width: 100%; min-width: 0; padding-inline: 5px; }
       .fields .field:nth-of-type(n+5) { flex: 1 1 calc((100% - 8px) / 2); }
       .fields .field select { width: 100% !important; min-width: 0; }
-      .fields .primary { flex-basis: 100%; }
+      .fields .primary { flex-basis: 100%; margin-block: 16px 12px; }
       .summary { gap: 18px 24px; }
     }
     @media print {
@@ -1206,15 +1212,12 @@
         $('error').hidden = !key;
       }
       function makeFlag(code) {
-        const locale=LOCALES[code];
         const node=document.createElement('span');node.className='flag';node.setAttribute('aria-hidden','true');
-        // Windows often displays regional-indicator letters rather than flag emoji.
-        // Inline SVG fallback keeps both flags recognizable without external assets.
-        if(/Windows/i.test(navigator.userAgent||'') && (code==='en'||code==='ru')) {
-          const svg=code==='ru'?'<svg class="flag-svg" viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#1645a6" d="M0 6.67h30v13.33H0z"/><path fill="#d52b1e" d="M0 13.33h30V20H0z"/></svg>':
-            '<svg class="flag-svg" viewBox="0 0 38 20"><path fill="#fff" d="M0 0h38v20H0z"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h38M0 3.85h38M0 6.93h38M0 10.01h38M0 13.09h38M0 16.17h38M0 19.25h38"/><path fill="#3c3b6e" d="M0 0h16v10.78H0z"/><g fill="#fff"><circle cx="3" cy="3" r=".7"/><circle cx="8" cy="3" r=".7"/><circle cx="13" cy="3" r=".7"/><circle cx="5.5" cy="5.5" r=".7"/><circle cx="10.5" cy="5.5" r=".7"/><circle cx="3" cy="8" r=".7"/><circle cx="8" cy="8" r=".7"/><circle cx="13" cy="8" r=".7"/></g></svg>';
-          node.innerHTML=svg;
-        } else node.textContent=locale.flag;
+        // Use bundled SVGs on every device: emoji support is not reliable even
+        // on mobile browsers and desktop user-agent emulation.
+        const svg=flagSvg(code);
+        if(svg)node.innerHTML=svg;
+        else node.textContent=LOCALES[code].flag||code.toUpperCase();
         return node;
       }
       function renderLanguageControls() {
