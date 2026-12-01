@@ -7,7 +7,7 @@ A minimal calendar where each square represents one day of your life.
 ## Features
 
 - Enter your birth date to see lived days, today, and future days on a configurable reference calendar (target age defaults to 80; accepts 1–150 years) — not a lifespan prediction.
-- Light, true-black dark, and automatic system themes, selected with three icons; your theme preference is remembered.
+- Two theme icons: light and true-black dark. The system theme is used automatically on every visit until you explicitly click either icon; that choice is saved locally. Clearing site data restores automatic detection.
 - Responsive layout, day details, keyboard navigation, and a shortcut to today.
 - No account, analytics, network requests for calendar generation, or runtime dependencies.
 
