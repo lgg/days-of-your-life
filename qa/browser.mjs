@@ -239,6 +239,9 @@ try {
         assert.equal(overflow,false,'horizontal overflow at '+width);
         assert.equal(await languageToggle.locator('svg.flag-svg').count(),1);
         if(width<=760){
+          assert.equal(await page.locator('#benchmark-region-year').evaluate(el=>getComputedStyle(el).display),'block');
+          assert.equal(await page.locator('#benchmark-region-year').evaluate(el=>getComputedStyle(el,'::before').content),'none');
+          assert.equal(await page.locator('#benchmark-data-year').evaluate(el=>getComputedStyle(el).whiteSpace),'nowrap');
           for(const selector of ['.calendar-heading .actions','.legend'])assert.equal(await page.locator(selector).evaluate(el=>getComputedStyle(el).justifyContent),'center');
           assert.equal(await page.locator('.calendar-heading').evaluate(el=>getComputedStyle(el).textAlign),'center');
         }

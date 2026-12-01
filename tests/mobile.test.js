@@ -24,3 +24,15 @@ test('mobile calendar controls and legend are centered; submit spacing is balanc
   assert.match(html,/\.calendar-heading \.actions, \.legend \{ justify-content: center; \}/);
   assert.match(html,/\.fields \.primary \{ flex-basis: 100%; margin-block: 16px 12px; \}/);
 });
+
+test('short benchmark labels retain precise meaning in help, and mobile source metadata gets its own line',()=>{
+  assert.equal(context.tr('en','average'),'Life expectancy');
+  assert.equal(context.tr('ru','average'),'Ожидаемая продолжительность жизни');
+  assert.ok(context.tr('en','benchmarkHelp').includes('at birth'));
+  assert.ok(context.tr('ru','benchmarkHelp').includes('при рождении'));
+  assert.match(html,/#benchmark-region-year \{ display: block; margin-top: 3px; \}/);
+  assert.match(html,/#benchmark-region-year::before \{ content: none; \}/);
+  assert.match(html,/#benchmark-data-year \{ white-space: nowrap; \}/);
+  assert.match(html,/id="benchmark-region-label"/);
+  assert.match(html,/id="benchmark-data-year"/);
+});

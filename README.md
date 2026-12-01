@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.3-555555" alt="Version 2.6.3"></a>
+    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.4-555555" alt="Version 2.6.4"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007ec6" alt="MIT license"></a>
     <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/platform-browser-555555" alt="Browser"></a>
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
