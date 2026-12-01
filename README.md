@@ -15,6 +15,18 @@ A minimal calendar where each square represents one day of your life.
 
 The selected target age applies to the calendar, statistics, PDF, PNG, SVG, printing, and saved interactive HTML. If you have already passed the target age, the calendar still shows every lived day and the reference percentage can exceed 100%.
 
+## Population comparison
+
+Optional sex (not specified / male / female) and comparison region provide an independent life-expectancy-at-birth benchmark. The default region follows the interface language: Russian uses the eight CIS-Stat countries with complete 2023 data, including Russia; English uses the arithmetic mean of US and EU 2024 figures. The region can also be chosen explicitly. The default calendar target stays 80; the **Use as target** button explicitly applies the rounded population figure.
+
+Sources (period life expectancy at birth, not an individual prognosis):
+
+- [CIS-Stat 2020–2023, p. 53](https://new.cisstat.org/documents/20143/870676/Monitoring%2Bof%2Blife%2Bquality%2Bindicators%2Bin%2Bthe%2Bcountries%2Bof%2Bthe%2BCom-monwealth%2Bof%2BIndependent%2BStates%2B2020-2023%2B%28statistical%2Babstract%2C%2Benglish%29.pdf/3932d6e6-530e-d738-e504-69cbe0bbf629?download=true&t=1733395231662&version=1.1#page=55) — 2023 country values for Russia, Azerbaijan, Armenia, Kazakhstan, Kyrgyzstan, Moldova, Tajikistan, Uzbekistan; the benchmark is the unweighted arithmetic mean of these eight rows. Other countries lack comparable values in this table.
+- [CDC/NCHS, Mortality in the United States, 2024](https://www.cdc.gov/nchs/products/databriefs/db548.htm) — total 79.0, male 76.5, female 81.4.
+- [Eurostat, Mortality and life expectancy statistics](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Mortality_and_life_expectancy_statistics) — EU 2024 total 81.5, male 78.9, female 84.1.
+
+The US+EU value is the unweighted average of the two published aggregates, not an official combined population estimate. All data are bundled; no location lookup or external request is made. Sex and comparison region are saved only in the exported interactive HTML, not on a server. Static exports include the benchmark when statistics are enabled.
+
 ## Export and print
 
 Open **Export** after generating a calendar.

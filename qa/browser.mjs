@@ -68,6 +68,18 @@ try {
       await page.locator('#show').click();
       assert.equal(await page.locator('#results').isVisible(),true);
       assert.equal(await page.locator('#reference-age').inputValue(),'80');
+      assert.match(await page.locator('#benchmark-value').textContent(),/80\.3/);
+      await page.locator('#benchmark-sex').selectOption('male');
+      assert.match(await page.locator('#benchmark-value').textContent(),/77\.7/);
+      assert.equal(await page.locator('#reference-age').inputValue(),'80');
+      await page.locator('#benchmark-region').selectOption('us');
+      assert.match(await page.locator('#benchmark-value').textContent(),/76\.5/);
+      await page.locator('#use-benchmark').click();
+      assert.equal(await page.locator('#reference-age').inputValue(),'77');
+      await page.locator('#reference-age').fill('80');
+      await page.locator('#show').click();
+      await page.locator('#benchmark-sex').selectOption('both');
+      await page.locator('#benchmark-region').selectOption('auto');
       const defaultCount=await page.locator('[data-day]').count();
       assert.ok(defaultCount>=29219&&defaultCount<=29221);
       await page.locator('#reference-age').fill('151');
@@ -128,6 +140,8 @@ try {
       const ruPng=await download('#export-image','.png');
       assert.equal(ruPng.data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
       await page.locator('#lang-en').click();
+      await page.locator('#benchmark-sex').selectOption('female');
+      await page.locator('#benchmark-region').selectOption('eu');
       const saved=await download('#save','.html');
       assert.ok(saved.data.includes(Buffer.from('data-birth="2000-02-29"')));
       const offline=await context.newPage();
@@ -135,6 +149,8 @@ try {
       await offline.goto('file://'+saved.path);
       assert.equal(await offline.locator('[data-day]').count(),count);
       assert.equal(await offline.locator('#reference-age').inputValue(),'100');
+      assert.equal(await offline.locator('#benchmark-sex').inputValue(),'female');
+      assert.equal(await offline.locator('#benchmark-region').inputValue(),'eu');
       assert.equal(await offline.locator('#reference-label').textContent(),'100-year reference');
       assert.equal(await offline.locator('#export-today').isChecked(),false);
       await offline.close();
