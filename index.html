@@ -167,7 +167,7 @@
           "western": "US & EU",
           "us": "United States",
           "eu": "European Union",
-          "average": "Life expectancy at birth",
+          "average": "Life expectancy",
           "averageShort": "Population benchmark",
           "averageValue": "{value} years",
           "useAverage": "Use {age} as target",
@@ -309,7 +309,7 @@
           "western": "США и ЕС",
           "us": "США",
           "eu": "Евросоюз",
-          "average": "Ожидаемая продолжительность жизни при рождении",
+          "average": "Ожидаемая продолжительность жизни",
           "averageShort": "Средний ориентир",
           "averageValue": "{value} года",
           "useAverage": "Выбрать {age} как цель",
@@ -506,6 +506,8 @@
     #benchmark-region { width: 185px; }
     .benchmark { margin: 12px auto 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; }
     .benchmark-value { margin: 0; }
+    #benchmark-region-year::before { content: '· '; }
+    #benchmark-data-year { white-space: nowrap; }
     .benchmark-value strong { font-size: 19px; font-variant-numeric: tabular-nums; }
     #use-benchmark { min-height: 36px; margin: 0; padding: 7px 12px; font-size: 13px; line-height: 20px; }
     #open-help { display: grid; place-items: center; width: 36px; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--muted); }
@@ -582,6 +584,9 @@
       :root { --columns: 37; }
       .calendar-heading { flex-direction: column; align-items: center; text-align: center; }
       .calendar-heading .actions, .legend { justify-content: center; }
+      .benchmark-value { flex-basis: 100%; text-align: center; }
+      #benchmark-region-year { display: block; margin-top: 3px; }
+      #benchmark-region-year::before { content: none; }
       .page { padding: 20px 16px; }
       h1 { margin-top: 30px; }
       .year { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
@@ -681,7 +686,7 @@
       </div>
       <p id="error" role="alert" hidden></p>
       <section class="benchmark" aria-labelledby="benchmark-title">
-        <p class="benchmark-value" aria-live="polite"><span id="benchmark-title" data-i18n="average">Life expectancy at birth</span>: <strong id="benchmark-value"></strong> <span class="note" id="benchmark-region-year"></span></p>
+        <p class="benchmark-value" aria-live="polite"><span id="benchmark-title" data-i18n="average">Life expectancy</span>: <strong id="benchmark-value"></strong> <span class="note" id="benchmark-region-year"><span id="benchmark-region-label"></span> · <span id="benchmark-data-year"></span></span></p>
         <button id="use-benchmark" type="button"></button>
         <button type="button" id="open-help" data-i18n-aria="help" data-i18n-title="help" aria-label="About settings and statistics" title="About settings and statistics">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.7 1.2-1.7 2.7M12 17h.01"/></svg>
@@ -1256,7 +1261,8 @@
       function renderBenchmark() {
         const b=lifeBenchmark(lang,sexInput.value,regionInput.value);
         $('benchmark-value').textContent=fmt(lang,b.value,1)+(lang==='ru'?' года':' years');
-        $('benchmark-region-year').textContent='· '+t(b.key)+' · '+t('dataYear',{year:b.year});
+        $('benchmark-region-label').textContent=t(b.key);
+        $('benchmark-data-year').textContent=t('dataYear',{year:b.year});
         $('use-benchmark').textContent=t('useAverage',{age:b.target});
         $('benchmark-result').textContent=benchmarkLabel(lang,b);
         $('benchmark-method').textContent=b.method?t(b.method):'';
