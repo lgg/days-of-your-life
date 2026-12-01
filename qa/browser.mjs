@@ -31,11 +31,11 @@ try {
       await page.goto(url);
       const bg=()=>page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
       assert.equal(await bg(),'rgb(0, 0, 0)');
-      await page.locator('#theme').selectOption('light');
+      await page.locator('#theme-light').click();
       assert.equal(await bg(),'rgb(255, 255, 255)');
       await page.reload();
-      assert.equal(await page.locator('#theme').inputValue(),'light');
-      await page.locator('#theme').selectOption('system');
+      assert.equal(await page.locator('#theme-light').getAttribute('aria-pressed'),'true');
+      await page.locator('#theme-system').click();
       await page.emulateMedia({colorScheme:'light'});
       assert.equal(await bg(),'rgb(255, 255, 255)');
       await page.emulateMedia({colorScheme:'dark'});
@@ -48,8 +48,18 @@ try {
       await page.locator('#birth-day').fill('29');
       await page.locator('#show').click();
       assert.equal(await page.locator('#results').isVisible(),true);
+      assert.equal(await page.locator('#reference-age').inputValue(),'80');
+      const defaultCount=await page.locator('[data-day]').count();
+      assert.ok(defaultCount>=29219&&defaultCount<=29221);
+      await page.locator('#reference-age').fill('151');
+      await page.locator('#show').click();
+      assert.equal(await page.locator('#error').isVisible(),true);
+      assert.equal(await page.locator('[data-day]').count(),defaultCount);
+      await page.locator('#reference-age').fill('100');
+      await page.locator('#show').click();
       const count=await page.locator('[data-day]').count();
-      assert.ok(count>=29219&&count<=29221);
+      assert.ok(count>=36523&&count<=36525);
+      assert.equal(await page.locator('#reference-label').textContent(),'100-year reference');
       assert.equal(await page.locator('.day.today').count(),1);
       await page.locator('#open-export').click();
       assert.equal(await page.locator('#export-today').isChecked(),false);
@@ -65,10 +75,12 @@ try {
       const pdf=await download('#export-pdf','.pdf');
       assert.ok(pdf.data.toString('ascii',0,8).startsWith('%PDF-1.4'));
       assert.ok(!pdf.data.includes(Buffer.from('(Today)')));
+      assert.ok(pdf.data.includes(Buffer.from('100-year reference')));
       await page.locator('#export-format').selectOption('svg');
       const svg=await download('#export-image','.svg');
       assert.ok(svg.data.toString().startsWith('<svg'));
       assert.ok(!svg.data.includes(Buffer.from('#ff7979')));
+      assert.ok(svg.data.includes(Buffer.from('100-year reference')));
       await page.locator('#export-today').check();
       const red=await download('#export-image','.svg');
       assert.ok(red.data.includes(Buffer.from('#ff7979')));
@@ -83,6 +95,8 @@ try {
       offline.on('pageerror',error=>errors.push(String(error)));
       await offline.goto('file://'+saved.path);
       assert.equal(await offline.locator('[data-day]').count(),count);
+      assert.equal(await offline.locator('#reference-age').inputValue(),'100');
+      assert.equal(await offline.locator('#reference-label').textContent(),'100-year reference');
       assert.equal(await offline.locator('#export-today').isChecked(),false);
       await offline.close();
       for(const width of [320,390,768,1280]) {
@@ -100,9 +114,9 @@ try {
       if(process.env.SCREENSHOTS==='1') {
         const path=new URL('../qa/screenshots/',import.meta.url);
         await mkdir(fileURLToPath(path),{recursive:true});
-        await page.locator('#theme').selectOption('light');
+        await page.locator('#theme-light').click();
         await page.screenshot({path:fileURLToPath(new URL(name+'-light.png',path))});
-        await page.locator('#theme').selectOption('dark');
+        await page.locator('#theme-dark').click();
         await page.screenshot({path:fileURLToPath(new URL(name+'-dark.png',path))});
       }
       assert.deepEqual(errors,[]);

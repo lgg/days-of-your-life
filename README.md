@@ -6,10 +6,12 @@ A minimal calendar where each square represents one day of your life.
 
 ## Features
 
-- Enter your birth date to see lived days, today, and future days on an 80-year reference calendar (not a lifespan prediction).
-- Light, true-black dark, and system themes; your theme preference is remembered.
+- Enter your birth date to see lived days, today, and future days on a configurable reference calendar (target age defaults to 80; accepts 1–150 years) — not a lifespan prediction.
+- Light, true-black dark, and automatic system themes, selected with three icons; your theme preference is remembered.
 - Responsive layout, day details, keyboard navigation, and a shortcut to today.
 - No account, analytics, network requests for calendar generation, or runtime dependencies.
+
+The selected target age applies to the calendar, statistics, PDF, PNG, SVG, printing, and saved interactive HTML. If you have already passed the target age, the calendar still shows every lived day and the reference percentage can exceed 100%.
 
 ## Export and print
 

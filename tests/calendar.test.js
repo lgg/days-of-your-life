@@ -6,7 +6,7 @@ const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.h
 const source = html.match(/<script id="calendar-core">([\s\S]*?)<\/script>/)[1];
 const context = vm.createContext({});
 vm.runInContext(source, context);
-const { ordinal, iso, parseBirth, referenceEnd, calendarStats, localToday } = context;
+const { ordinal, iso, parseBirth, referenceEnd, calendarStats, localToday, parseReferenceAge } = context;
 const today = ordinal(2026, 12, 1);
 
 test('valid dates and leap days', () => {
@@ -49,4 +49,28 @@ test('all inline scripts parse', () => {
   for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
     assert.doesNotThrow(() => new vm.Script(match[1]));
   }
+});
+
+test('target age accepts whole years from 1 to 150 only', () => {
+  for (const value of [1,80,100,150,'90','080']) assert.equal(parseReferenceAge(value),Number(value));
+  for (const value of [0,151,-1,1.5,'1e2','','abc',null,undefined,Infinity]) assert.equal(parseReferenceAge(value),null);
+});
+test('custom reference honors leap days and exact birthday boundary', () => {
+  const birth=ordinal(2000,2,29);
+  assert.equal(referenceEnd(birth,1),ordinal(2001,2,28));
+  assert.equal(referenceEnd(birth,4),ordinal(2004,2,29));
+  assert.equal(referenceEnd(birth,100),ordinal(2100,2,28));
+  assert.equal(referenceEnd(birth,150),ordinal(2150,2,28));
+  for(const age of [1,30,80,100,150]) {
+    const end=referenceEnd(birth,age);
+    const stats=calendarStats(birth,end-1,age);
+    assert.equal(stats.end,end);
+    assert.equal(stats.ahead,0);
+    const passed=calendarStats(birth,end,age);
+    assert.equal(passed.progress,100);
+    assert.equal(passed.end,end+1);
+    assert.equal(passed.ahead,0);
+  }
+  assert.throws(()=>referenceEnd(birth,0),/Target age/);
+  assert.throws(()=>referenceEnd(birth,151),/Target age/);
 });
