@@ -1,56 +1,99 @@
-# Days of your life
+<div align="center">
+  <img src="assets/icon.svg" width="88" height="88" alt="Days of your life icon">
 
-**One square. One day.**
+  <h1>Days of your life</h1>
 
-A minimalist, interactive calendar of your life. See the days you've lived and the time ahead, one square at a time.
+  <p><strong>One square. One day.</strong></p>
 
-[**Open the live app →**](https://lgg.github.io/days-of-your-life/)
+  <p>A minimalist calendar of your life.<br>
+  See the days you've lived and the time ahead, one square at a time.</p>
 
-Version 2.6.1 · [MIT License](LICENSE) · English / Русский
+  <p>
+    <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/OPEN%20CALENDAR-B52D34?style=for-the-badge" alt="Open calendar"></a>
+  </p>
+
+  <p>
+    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.1-555555" alt="Version 2.6.1"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007ec6" alt="MIT license"></a>
+    <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/platform-browser-555555" alt="Browser"></a>
+    <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
+  </p>
+
+  <p>
+    <a href="#how-it-works">How it works</a> ·
+    <a href="#features">Features</a> ·
+    <a href="#export-and-print">Export</a> ·
+    <a href="#population-comparison">Statistics</a> ·
+    <a href="#run-locally">Run locally</a> ·
+    <a href="#development">Development</a>
+  </p>
+</div>
+
+---
 
 ## How it works
 
-Enter your birth date and a target age (80 by default, configurable from 1 to 150). Each square represents a calendar day. Filled squares are lived days, empty squares are days ahead, and a red square marks today.
+Enter your birth date and a target age. The default is **80 years**, but you can choose any whole age from 1 to 150.
 
-The calendar includes days and years lived and remaining, the percentage of your chosen reference span, and, in Russian, the number of remaining winter starts (December 1). Years are shown to one decimal place, using actual birthday intervals. If you have already passed your target age, every lived day is still shown and the percentage may exceed 100%.
+| Square | Meaning |
+| :---: | --- |
+| ■ | A day you've lived |
+| □ | A day ahead |
+| 🟥 | Today |
 
-The target is a personal reference, not a prediction of lifespan.
+The calendar uses actual dates, including leap years. If you've already passed your target age, every lived day is still shown and the reference percentage can exceed 100%.
+
+Your target age is a personal reference, not a prediction of lifespan.
 
 ## Features
 
 | | |
 | --- | --- |
-| **Personal calendar** | Configurable target age, leap-year-aware calculations, individual day details, keyboard navigation, and direct navigation to today, any date or a numbered day. |
-| **Light & dark** | White and true-black themes. The sun or moon switches to the opposite theme. System preference is followed until you manually choose. |
-| **English & Russian** | Browser-language detection, a single flag to switch languages, and localized dates, numbers, statistics and exports. |
-| **Population comparison** | Optional sex and region selection, with a sourced life-expectancy benchmark independent of your target. |
-| **Save & print** | Download a PDF, PNG, SVG or standalone interactive HTML file, or print directly from the browser. |
-| **Local preferences** | Your last valid calendar and settings are restored automatically. No account or tracking. |
-| **Responsive & offline** | Designed for desktop and mobile; one self-contained HTML file, no build step or runtime dependencies. |
+| **Life statistics** | Days and years lived and remaining, reference percentage, and remaining winters in Russian. Years are displayed to one decimal place. |
+| **Calendar navigation** | Select any square, navigate with the keyboard, jump to today, or find a date or numbered day (birth date = day 1). |
+| **Light and dark themes** | White and true-black themes, automatically matching your system until you manually switch. |
+| **Localization** | English and Russian, automatic browser-language detection, localized dates, numbers and exports. The locale registry is designed for additional languages. |
+| **Population comparison** | Optional sex and region, with a sourced life-expectancy benchmark independent of your target. |
+| **Export and print** | Download PDF, PNG, SVG or standalone HTML; print directly from the browser. |
+| **Local preferences** | Restore your last valid calendar and preferences automatically. Reset them with the header icon. |
+| **Responsive and offline** | A self-contained HTML app for desktop and mobile, without a build step or runtime dependencies. |
 
-The compact form keeps birth date, target age, sex and region together on desktop. The question-mark button opens explanations, privacy information and data sources. **Go to day** accepts a calendar date or a 1-based day number (birth date = day 1), shows both inputs without a mode switch, previews the matching day, rejects values outside the displayed calendar and highlights the selected square. If both inputs contain values, the last edited nonempty field takes precedence (invalid input is never silently ignored). The search state is remembered while the page is open, reset on reload or a different birth date, and never written to browser storage. Both dialogs support a close icon, Escape and clicking outside.
+<details>
+<summary>Calendar navigation and controls</summary>
 
-## Export & print
+- **Go to today** scrolls to the current day.
+- **Go to day** accepts a day number or a date, with a live preview and range validation. Both inputs are available immediately; the last edited nonempty field takes precedence. Invalid active input is never silently ignored.
+- Search values are remembered while the page is open and reset when the page reloads or the birth date changes.
+- The question-mark button opens explanations and data sources. Dialogs can be closed using the close icon, Escape or a click outside.
 
-Select **Export** after generating a calendar.
+</details>
+
+## Export and print
+
+Select **Export** after generating your calendar.
 
 | Format | Options |
 | --- | --- |
-| **PDF** | A4 or A3, portrait or landscape, compact single-page overview or readable multi-page layout. Page count and physical square size are shown before export. |
-| **PNG** | Full calendar at 2× resolution, light, dark or current theme. |
-| **SVG** | Scalable full-calendar image, light, dark or current theme. |
+| **PDF** | Vector day squares, A4/A3, portrait/landscape, single-page or multi-page layout; page count and square size shown before export. |
+| **PNG** | Full calendar at 2× resolution, light/dark/current theme. |
+| **SVG** | Scalable full-calendar image, light/dark/current theme. |
 | **HTML** | Standalone interactive calendar that works offline and updates as days pass. |
 | **Print** | Browser print dialog with ink-friendly styling. |
 
-Static exports include the complete calendar, not just the visible area. Statistics are optional. PDF squares are vector graphics; non-Latin PDF labels use high-resolution text masks. For exceptionally large images, choose SVG. If an automatic download is blocked, use the displayed download link.
+All static exports include the complete calendar, not just the visible area. Statistics are optional.
 
-**Highlight today is off by default.** Today stays empty in PDF, PNG, SVG and printed calendars, ready to be marked by hand. Enable the option to include the red marker in a snapshot. The live calendar and interactive HTML continue to highlight today automatically.
+> **Printing tip:** Highlight today is off by default. The current square stays empty in PDF, PNG, SVG and print, so you can mark it by hand. The interactive calendar continues to highlight today automatically.
+
+<details>
+<summary>Export details</summary>
+
+Non-Latin PDF labels use high-resolution text masks; the day squares remain vector graphics. For exceptionally large images, choose SVG. If an automatic download is blocked, use the displayed download link.
+
+</details>
 
 ## Population comparison
 
-Choose an optional sex (not specified, male or female) and a comparison region. Without a sex selection, the published both-sex population figure is used.
-
-The default region follows the interface language: Russia and CIS for Russian, US and EU for English. You can override it at any time.
+Select an optional sex and comparison region to see the population's life expectancy at birth. Without a sex selection, the both-sex figure is used. The default region follows the interface language but can be overridden.
 
 | Region | Data year | Both sexes | Male | Female |
 | --- | ---: | ---: | ---: | ---: |
@@ -60,7 +103,7 @@ The default region follows the interface language: Russia and CIS for Russian, U
 | United States | 2024 | 79.0 | 76.5 | 81.4 |
 | European Union | 2024 | 81.5 | 78.9 | 84.1 |
 
-Values are period life expectancy at birth, in years. They are population statistics, not an estimate of your personal remaining years. The **Use as target** button explicitly applies the rounded benchmark; otherwise your chosen target is unchanged.
+Values are in years and describe populations, not personal remaining life expectancy. **Use as target** applies the rounded benchmark only when explicitly selected.
 
 <details>
 <summary>Data sources and methodology</summary>
@@ -73,26 +116,26 @@ The combined Russia & CIS and US & EU benchmarks are unweighted arithmetic means
 
 </details>
 
-## Privacy & preferences
+## Privacy and preferences
 
-Calendar calculations and file generation happen entirely on your device. Your last valid birth date and target age, sex, comparison region, language, theme and export preferences are stored locally in your browser. Refreshing or reopening the app restores the calendar automatically. Invalid edits do not replace the last valid calendar.
+All calculations and file generation happen on your device. No account, analytics, location lookup or server-side processing is required.
 
-The highlight-today option always starts unchecked. Use the reset icon in the header to clear the app’s saved preferences and return to automatic theme and language detection (other apps on the same origin are unaffected). Standalone HTML files contain their own calendar data and do not overwrite the website's saved calendar profile; share them only if you intend to share that information.
+Birth date, target age, sex, region, language, theme and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
+
+Standalone HTML exports contain their own calendar data and do not overwrite the website's saved calendar profile. Share them only if you intend to share that information.
 
 ## Run locally
-
-Download or clone this repository and open [`index.html`](index.html) in your browser.
 
 ```sh
 git clone https://github.com/lgg/days-of-your-life.git
 cd days-of-your-life
 ```
 
-No installation, server or build step is required to use the app.
+Open [`index.html`](index.html) in your browser. No installation, server or build step is required.
 
 ## Development
 
-The application is plain HTML, CSS and JavaScript. Translations are centralized in the locale registry in `index.html`; adding a third language automatically changes the flag switch to a language menu. The `master` and `gh-pages` branches are kept synchronized.
+The application is plain HTML, CSS and JavaScript. Translations are centralized in the locale registry in `index.html`. With more than two registered languages, the flag toggle becomes a language menu. The `master` and `gh-pages` branches are kept synchronized.
 
 **Unit and regression tests** (Node.js 18+):
 
@@ -100,7 +143,8 @@ The application is plain HTML, CSS and JavaScript. Translations are centralized 
 npm test
 ```
 
-**Optional browser QA** (Chromium, Firefox and WebKit):
+<details>
+<summary>Optional browser QA (Chromium, Firefox and WebKit)</summary>
 
 ```sh
 npm install --no-save --package-lock=false playwright
@@ -108,13 +152,15 @@ npx playwright install chromium firefox webkit
 npm run test:browser
 ```
 
-Use `BROWSER=chromium` to select one engine, or `SCREENSHOTS=1` to capture screenshots under `qa/screenshots/`. Playwright is a development-only tool, not an app dependency.
+Set `BROWSER=chromium` to select an engine and `SCREENSHOTS=1` to save screenshots in `qa/screenshots/`. Playwright is a development-only tool, not a runtime dependency.
+
+</details>
 
 See [Roadmap & verification #1](https://github.com/lgg/days-of-your-life/issues/1) for remaining browser, device and screenshot checks.
 
-## Credits & license
+## Credits and license
 
-Created by [lgg](https://github.com/lgg). Original idea: [dexif/YourLife](https://github.com/dexif/YourLife). Inspired by [36 by Vadim Makishvili](https://www.youtube.com/watch?v=xPPCzryZK44).
+Created by [lgg](https://github.com/lgg). Based on the original idea by [dexif/YourLife](https://github.com/dexif/YourLife) and inspired by [36 by Vadim Makishvili](https://www.youtube.com/watch?v=xPPCzryZK44).
 
 Thanks to [rndme/download](https://github.com/rndme/download), used by the original version.
 
