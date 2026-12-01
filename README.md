@@ -6,7 +6,7 @@ A minimalist, interactive calendar of your life. See the days you've lived and t
 
 [**Open the live app →**](https://lgg.github.io/days-of-your-life/)
 
-Version 2.5.0 · [MIT License](LICENSE) · English / Русский
+Version 2.6.0 · [MIT License](LICENSE) · English / Русский
 
 ## How it works
 
@@ -20,13 +20,15 @@ The target is a personal reference, not a prediction of lifespan.
 
 | | |
 | --- | --- |
-| **Personal calendar** | Configurable target age, leap-year-aware calculations, individual day details, keyboard navigation, and a shortcut to today. |
+| **Personal calendar** | Configurable target age, leap-year-aware calculations, individual day details, keyboard navigation, and direct navigation to today, any date or a numbered day. |
 | **Light & dark** | White and true-black themes. The sun or moon switches to the opposite theme. System preference is followed until you manually choose. |
 | **English & Russian** | Browser-language detection, a single flag to switch languages, and localized dates, numbers, statistics and exports. |
 | **Population comparison** | Optional sex and region selection, with a sourced life-expectancy benchmark independent of your target. |
 | **Save & print** | Download a PDF, PNG, SVG or standalone interactive HTML file, or print directly from the browser. |
 | **Local preferences** | Your last valid calendar and settings are restored automatically. No account or tracking. |
 | **Responsive & offline** | Designed for desktop and mobile; one self-contained HTML file, no build step or runtime dependencies. |
+
+The compact form keeps birth date, target age, sex and region together on desktop. The question-mark button opens explanations, privacy information and data sources. **Go to day** accepts a calendar date or a 1-based day number (birth date = day 1), rejects values outside the displayed calendar and highlights the selected square.
 
 ## Export & print
 
@@ -75,7 +77,7 @@ The combined Russia & CIS and US & EU benchmarks are unweighted arithmetic means
 
 Calendar calculations and file generation happen entirely on your device. Your last valid birth date and target age, sex, comparison region, language, theme and export preferences are stored locally in your browser. Refreshing or reopening the app restores the calendar automatically. Invalid edits do not replace the last valid calendar.
 
-The highlight-today option always starts unchecked. Clear the site's browser data to reset saved preferences. Standalone HTML files contain their own calendar data and do not overwrite the website's saved calendar profile; share them only if you intend to share that information.
+The highlight-today option always starts unchecked. Use the reset icon in the header to clear the app’s saved preferences and return to automatic theme and language detection (other apps on the same origin are unaffected). Standalone HTML files contain their own calendar data and do not overwrite the website's saved calendar profile; share them only if you intend to share that information.
 
 ## Run locally
 

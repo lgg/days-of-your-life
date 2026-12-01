@@ -1,0 +1,37 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+const source=id=>html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'))[1];
+const context=vm.createContext({});
+vm.runInContext(source('calendar-core')+source('profile-core'),context);
+const {ordinal,resolveJump,clearAppPreferences}=context;
+const birth=ordinal(1997,2,27),end=ordinal(2077,2,27);
+test('day numbers are one-based and use the exact calendar range',()=>{
+  for(const n of [1,7777,10000,20000,end-birth])assert.equal(resolveJump('number',String(n),birth,end).day,birth+n-1);
+  for(const n of [0,-1,'',1.5,'1e4','abc'])assert.equal(resolveJump('number',n,birth,end).error,'jumpNumberInvalid');
+  for(const n of [end-birth+1,'999999999999999999999'])assert.equal(resolveJump('number',n,birth,end).error,'jumpNumberRange');
+});
+test('date lookup supports future dates, leap years and both boundaries',()=>{
+  for(const [date,expected] of [['1997-02-27',birth],['2030-01-10',ordinal(2030,1,10)],['2000-02-29',ordinal(2000,2,29)],['2077-02-26',end-1]])assert.equal(resolveJump('date',date,birth,end).day,expected);
+  for(const date of ['1990-01-01','1997-02-26','2077-02-27','2100-01-01'])assert.equal(resolveJump('date',date,birth,end).error,'jumpDateRange');
+  for(const date of ['','2025-02-29','2026-04-31','2026-13-01','2026-00-01','2026-1-1','0000-01-01'])assert.equal(resolveJump('date',date,birth,end).error,'jumpDateInvalid');
+  assert.equal(resolveJump('date','2030-01-10',null,null).error,'jumpMissing');
+});
+test('reset removes only application keys and reports storage errors',()=>{
+  const keys=['days-of-your-life.calendar','days-of-your-life.theme','days-of-your-life.language'];
+  const values=new Map([...keys.map(k=>[k,'saved']),['other-app','keep']]);
+  assert.equal(clearAppPreferences({removeItem:k=>values.delete(k)},keys),true);
+  assert.equal(values.size,1);assert.equal(values.get('other-app'),'keep');
+  assert.equal(clearAppPreferences(null,keys),false);
+  assert.equal(clearAppPreferences({removeItem(){throw Error('blocked')}},keys),false);
+});
+test('dialogs, compact form and reset control are wired in the HTML',()=>{
+  assert.match(html,/<dialog id="jump-dialog"/);
+  assert.match(html,/<dialog id="help-dialog"/);
+  assert.match(html,/id="reset-settings"/);
+  const fields=html.slice(html.indexOf('<div class="fields">'),html.indexOf('<p id="error"'));
+  for(const id of ['birth-day','birth-month','birth-year','reference-age','benchmark-sex','benchmark-region','show'])assert.ok(fields.includes('id="'+id+'"'));
+  assert.ok(html.includes('clearAppPreferences(profileStorage,[PROFILE_KEY,THEME_KEY,LANG_KEY])'));
+});
