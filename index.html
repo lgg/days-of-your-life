@@ -198,7 +198,9 @@
           "jumpNumberInvalid": "Enter a positive whole day number.",
           "jumpDateRange": "Date is outside the calendar ({start} – {end}).",
           "jumpNumberRange": "Day number must be between 1 and {count}.",
-          "jumpMissing": "Generate a calendar first."
+          "jumpMissing": "Generate a calendar first.",
+          "jumpEmpty": "Enter a day number or choose a date.",
+          "jumpPreview": "Day {number} · {date}"
         }
       },
       "ru": {
@@ -338,7 +340,9 @@
           "jumpNumberInvalid": "Введи положительный целый номер дня.",
           "jumpDateRange": "Дата вне диапазона календаря ({start} – {end}).",
           "jumpNumberRange": "Номер дня должен быть от 1 до {count}.",
-          "jumpMissing": "Сначала создай календарь."
+          "jumpMissing": "Сначала создай календарь.",
+          "jumpEmpty": "Введи номер дня или выбери дату.",
+          "jumpPreview": "День {number} · {date}"
         }
       }
     };
@@ -499,14 +503,19 @@
     #open-help:hover { color: var(--fg); }
     dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
     dialog::backdrop { background: rgba(0,0,0,.52); }
-    dialog h2 { margin: 0 0 12px; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .dialog-header h2 { margin: 0; line-height: 1.3; }
+    .dialog-close { display: grid; place-items: center; flex: none; width: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); }
+    .dialog-close svg { width: 22px; height: 22px; }
+    .dialog-close:hover { color: var(--fg); background: var(--line); }
     dialog form { margin: 0; }
     .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
-    .dialog-modes { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 16px 0; }
-    .dialog-modes label { display: flex; align-items: center; gap: 6px; }
-    .dialog-modes input { width: 16px; height: 16px; min-height: 0; padding: 0; accent-color: var(--button-bg); }
+    .jump-fields { display: grid; gap: 12px; margin-top: 16px; }
     #jump-dialog .field input { width: 100%; min-width: 0; }
-    #jump-error { color: var(--accent); margin-top: 8px; overflow-wrap: anywhere; }
+    #jump-dialog .field input[aria-invalid="true"] { border-color: var(--accent); }
+    #jump-dialog .field[data-active="true"] > span { color: var(--fg); font-weight: 550; }
+    #jump-error, #jump-preview { margin-top: 10px; overflow-wrap: anywhere; }
+    #jump-error { color: var(--accent); }
     #help-dialog .note { margin: 0 0 12px; }
     #help-dialog details { margin-top: 12px; color: var(--muted); font-size: 13px; }
     #help-dialog summary { cursor: pointer; }
@@ -668,7 +677,7 @@
       </section>
     </form>
     <dialog id="help-dialog" class="no-print" aria-labelledby="help-title">
-      <h2 id="help-title" data-i18n="help">About settings and statistics</h2>
+      <div class="dialog-header"><h2 id="help-title" data-i18n="help">About settings and statistics</h2><button type="button" class="dialog-close" id="help-close" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <p class="note" id="reference-help" data-i18n="ageHelp">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
       <p class="note" data-i18n="benchmarkHelp">Population data at birth, not your personal life expectancy or remaining years. The target stays independent.</p>
       <p class="note" data-i18n="roundedHelp">The suggested target is rounded to a whole year.</p>
@@ -682,15 +691,14 @@
       <form method="dialog" class="dialog-actions"><button data-i18n="close">Close</button></form>
     </dialog>
     <dialog id="jump-dialog" class="no-print" aria-labelledby="jump-title">
-      <h2 id="jump-title" data-i18n="goDay">Go to day</h2>
+      <div class="dialog-header"><h2 id="jump-title" data-i18n="goDay">Go to day</h2><button type="button" class="dialog-close" id="jump-close" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <p class="note" id="jump-range"></p>
       <form id="jump-form" novalidate>
-        <div class="dialog-modes">
-          <label><input type="radio" name="jump-mode" value="date" checked><span data-i18n="goDate">By date</span></label>
-          <label><input type="radio" name="jump-mode" value="number"><span data-i18n="goNumber">By day number</span></label>
+        <div class="jump-fields">
+          <label id="jump-number-field" class="field"><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" placeholder="7777" aria-describedby="jump-range jump-error jump-preview" autofocus></label>
+          <label id="jump-date-field" class="field"><span data-i18n="goDate">By date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-error jump-preview"></label>
         </div>
-        <label id="jump-date-field" class="field"><span data-i18n="date">Date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-error"></label>
-        <label id="jump-number-field" class="field" hidden><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" aria-describedby="jump-range jump-error"></label>
+        <p class="note" id="jump-preview" aria-live="polite" hidden></p>
         <p id="jump-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button type="button" id="jump-cancel" data-i18n="cancel">Cancel</button>
@@ -1088,6 +1096,12 @@
         layout:oneOf('layout',['single','multi']),format:oneOf('format',['png','svg']),
         theme:oneOf('theme',['current','light','dark']),summary:typeof o.summary==='boolean'?o.summary:true};
     }
+    // Input state is intentionally page-local, never stored in localStorage.
+    function activeJumpField(last,number,date,numberBad=false,dateBad=false) {
+      const has={number:Boolean(String(number??'').trim())||numberBad,date:Boolean(String(date??'').trim())||dateBad};
+      if((last==='number'||last==='date')&&has[last])return last;
+      return has.number?'number':has.date?'date':null;
+    }
     function resolveJump(mode,value,birth,end) {
       if(!Number.isInteger(birth)||!Number.isInteger(end)||end<=birth)return {error:'jumpMissing'};
       const raw=String(value??'');
@@ -1395,7 +1409,10 @@
         selectDay(today, true);
       });
       const jumpDialog=$('jump-dialog'),jumpForm=$('jump-form'),jumpDate=$('jump-date'),jumpNumber=$('jump-number');
-      function jumpMode(){return jumpForm.elements['jump-mode'].value;}
+      let lastEditedJumpField=null,jumpBirth=null;
+      function jumpMode(){
+        return activeJumpField(lastEditedJumpField,jumpNumber.value,jumpDate.value,jumpNumber.validity.badInput,jumpDate.validity.badInput);
+      }
       function jumpParams(){
         return birth===null?{}:{start:localizedDate(lang,birth),end:localizedDate(lang,end-1),count:fmt(lang,end-birth)};
       }
@@ -1406,47 +1423,68 @@
         jumpNumber.max=String(end-birth);
       }
       function validateJump(required=true){
-        const mode=jumpMode(),input=mode==='number'?jumpNumber:jumpDate;
-        const result=resolveJump(mode,input.value,birth,end);
-        const error=result.error&&(required||input.value||input.validity.badInput)?result.error:null;
+        const mode=jumpMode(),input=mode==='number'?jumpNumber:mode==='date'?jumpDate:null;
+        const result=input?resolveJump(mode,input.value,birth,end):{error:'jumpEmpty'};
+        const error=result.error&&(required||mode)?result.error:null;
         $('jump-error').hidden=!error;
         $('jump-error').textContent=error?t(error,jumpParams()):'';
-        input.setAttribute('aria-invalid',String(Boolean(error)));
+        for(const [name,field] of [['number',jumpNumber],['date',jumpDate]]){
+          field.setAttribute('aria-invalid',String(Boolean(error)&&name===mode));
+          $('jump-'+name+'-field').dataset.active=String(name===mode);
+        }
+        const preview=$('jump-preview');
+        preview.hidden=Boolean(result.error);
+        preview.textContent=result.error?'':t('jumpPreview',{number:fmt(lang,result.day-birth+1),date:localizedDate(lang,result.day,true)});
         return result;
-      }
-      function syncJumpMode(){
-        const isNumber=jumpMode()==='number';
-        $('jump-date-field').hidden=isNumber;
-        $('jump-number-field').hidden=!isNumber;
-        jumpDate.disabled=isNumber;jumpNumber.disabled=!isNumber;
-        validateJump(false);
       }
       $('jump-day').addEventListener('click',()=>{
         refresh();
         if(birth===null)return;
+        // A different person's calendar starts with fresh search fields.
+        if(jumpBirth!==birth){
+          jumpBirth=birth;lastEditedJumpField=null;
+          jumpDate.value='';jumpNumber.value='';
+        }
         updateJumpRange();
-        jumpDate.value=iso(selected??today);
-        jumpNumber.value=String((selected??today)-birth+1);
-        syncJumpMode();
+        validateJump(false);
         jumpDialog.showModal();
-        (jumpMode()==='number'?jumpNumber:jumpDate).focus();
+        const field=lastEditedJumpField==='date'?jumpDate:jumpNumber;
+        field.focus({preventScroll:true});
+        if(field===jumpNumber)field.select();
       });
-      jumpForm.addEventListener('change',event=>{
-        if(event.target.name==='jump-mode')syncJumpMode();
-        else validateJump(false);
-      });
-      for(const field of [jumpDate,jumpNumber])field.addEventListener('input',()=>validateJump(false));
+      for(const [name,field] of [['number',jumpNumber],['date',jumpDate]]){
+        const edited=()=>{lastEditedJumpField=name;validateJump(false);};
+        field.addEventListener('input',edited);
+        field.addEventListener('change',edited);
+      }
+      function bindDialogClose(dialog,button){
+        button.addEventListener('click',()=>dialog.close());
+        // Require both pointer down and click outside the dialog, so a drag
+        // beginning on a field cannot accidentally dismiss the window.
+        let outsideDown=false;
+        const outside=event=>{
+          const rect=dialog.getBoundingClientRect();
+          return event.target===dialog&&(event.clientX<rect.left||event.clientX>=rect.right||
+            event.clientY<rect.top||event.clientY>=rect.bottom);
+        };
+        dialog.addEventListener('pointerdown',event=>{outsideDown=outside(event);});
+        dialog.addEventListener('click',event=>{if(outsideDown&&outside(event))dialog.close();outsideDown=false;});
+        dialog.addEventListener('close',()=>{outsideDown=false;});
+      }
+      bindDialogClose(jumpDialog,$('jump-close'));
       $('jump-cancel').addEventListener('click',()=>jumpDialog.close());
       jumpForm.addEventListener('submit',event=>{
         event.preventDefault();
         refresh();
         const result=validateJump();
-        if(result.error){(jumpMode()==='number'?jumpNumber:jumpDate).focus();return;}
+        if(result.error){(jumpMode()==='date'?jumpDate:jumpNumber).focus();return;}
         jumpDialog.close();
         days.focus({preventScroll:true});
         selectDay(result.day,true);
       });
-      $('open-help').addEventListener('click',()=>$('help-dialog').showModal());
+      const helpDialog=$('help-dialog');
+      bindDialogClose(helpDialog,$('help-close'));
+      $('open-help').addEventListener('click',()=>helpDialog.showModal());
       $('reset-settings').addEventListener('click',()=>{
         if(!window.confirm(t(standalone?'resetFileConfirm':'resetConfirm')))return;
         if(!clearAppPreferences(profileStorage,[PROFILE_KEY,THEME_KEY,LANG_KEY])){

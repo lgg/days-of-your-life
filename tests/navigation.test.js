@@ -6,7 +6,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'
 const source=id=>html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'))[1];
 const context=vm.createContext({});
 vm.runInContext(source('calendar-core')+source('profile-core'),context);
-const {ordinal,resolveJump,clearAppPreferences}=context;
+const {ordinal,resolveJump,clearAppPreferences,activeJumpField}=context;
 const birth=ordinal(1997,2,27),end=ordinal(2077,2,27);
 test('day numbers are one-based and use the exact calendar range',()=>{
   for(const n of [1,7777,10000,20000,end-birth])assert.equal(resolveJump('number',String(n),birth,end).day,birth+n-1);
@@ -34,4 +34,30 @@ test('dialogs, compact form and reset control are wired in the HTML',()=>{
   const fields=html.slice(html.indexOf('<div class="fields">'),html.indexOf('<p id="error"'));
   for(const id of ['birth-day','birth-month','birth-year','reference-age','benchmark-sex','benchmark-region','show'])assert.ok(fields.includes('id="'+id+'"'));
   assert.ok(html.includes('clearAppPreferences(profileStorage,[PROFILE_KEY,THEME_KEY,LANG_KEY])'));
+});
+
+test('last edited populated field wins without a mode selector',()=>{
+  assert.equal(activeJumpField(null,'',''),null);
+  assert.equal(activeJumpField(null,'7777',''),'number');
+  assert.equal(activeJumpField(null,'','2030-01-10'),'date');
+  assert.equal(activeJumpField('number','7777','2030-01-10'),'number');
+  assert.equal(activeJumpField('date','7777','2030-01-10'),'date');
+  assert.equal(activeJumpField('date','7777',''),'number');
+  assert.equal(activeJumpField('number','','2030-01-10'),'date');
+  assert.equal(activeJumpField('number','',''),null);
+});
+test('malformed last-edited input never falls back to another valid value',()=>{
+  assert.equal(activeJumpField('number','','2030-01-10',true,false),'number');
+  assert.equal(activeJumpField('date','7777','',false,true),'date');
+  assert.equal(activeJumpField('number','0','2030-01-10'),'number');
+  assert.equal(resolveJump('number','0',birth,end).error,'jumpNumberInvalid');
+});
+test('both inputs are immediately available in number-first order and both dialogs have close icons',()=>{
+  const dialog=html.slice(html.indexOf('<dialog id="jump-dialog"'),html.indexOf('</dialog>',html.indexOf('<dialog id="jump-dialog"')));
+  assert.ok(dialog.indexOf('id="jump-number"')<dialog.indexOf('id="jump-date"'));
+  assert.ok(!dialog.includes('type="radio"'));
+  assert.ok(!dialog.includes('class="field" hidden'));
+  assert.match(dialog,/id="jump-close"/);
+  assert.match(html,/id="help-close"/);
+  assert.match(html,/let lastEditedJumpField=null,jumpBirth=null/);
 });
