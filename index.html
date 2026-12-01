@@ -145,7 +145,30 @@
           "datePlaceholderDay": "DD",
           "datePlaceholderMonth": "MM",
           "datePlaceholderYear": "YYYY",
-          "description": "A simple calendar of the days of your life."
+          "description": "A simple calendar of the days of your life.",
+          "sex": "Sex (optional)",
+          "both": "Not specified",
+          "male": "Male",
+          "female": "Female",
+          "region": "Comparison region",
+          "autoRegion": "By language",
+          "cis": "Russia & CIS (8 countries)",
+          "russia": "Russia",
+          "western": "US & EU",
+          "us": "United States",
+          "eu": "European Union",
+          "average": "Life expectancy at birth",
+          "averageShort": "Population benchmark",
+          "averageValue": "{value} years",
+          "useAverage": "Use {age} as target",
+          "dataYear": "Data: {year}",
+          "benchmarkHelp": "Population data at birth, not your personal life expectancy or remaining years. The target stays independent.",
+          "meanCis": "Unweighted mean of 8 available national values: Russia, Azerbaijan, Armenia, Kazakhstan, Kyrgyzstan, Moldova, Tajikistan, Uzbekistan. No comparable 2023 data for other countries in this table.",
+          "meanWest": "Unweighted mean of the US and EU aggregates; not an official combined population estimate.",
+          "sourceMethod": "Sources and method",
+          "benchExport": "Population benchmark: {value} ({region}, {year}, {sex})",
+          "roundedHelp": "The suggested target is rounded to a whole year.",
+          "sexAll": "Both sexes"
         }
       },
       "ru": {
@@ -239,7 +262,30 @@
           "datePlaceholderDay": "ДД",
           "datePlaceholderMonth": "ММ",
           "datePlaceholderYear": "ГГГГ",
-          "description": "Простой календарь дней твоей жизни."
+          "description": "Простой календарь дней твоей жизни.",
+          "sex": "Пол (необязательно)",
+          "both": "Не указан",
+          "male": "Мужской",
+          "female": "Женский",
+          "region": "Регион для сравнения",
+          "autoRegion": "По языку",
+          "cis": "Россия и СНГ (8 стран)",
+          "russia": "Россия",
+          "western": "США и ЕС",
+          "us": "США",
+          "eu": "Евросоюз",
+          "average": "Ожидаемая продолжительность жизни при рождении",
+          "averageShort": "Средний ориентир",
+          "averageValue": "{value} года",
+          "useAverage": "Выбрать {age} как цель",
+          "dataYear": "Данные: {year} г.",
+          "benchmarkHelp": "Статистика при рождении, не прогноз твоей жизни или оставшихся лет. Целевой возраст задаётся отдельно.",
+          "meanCis": "Простое среднее по 8 странам с доступными данными: Россия, Азербайджан, Армения, Казахстан, Кыргызстан, Молдова, Таджикистан, Узбекистан. По остальным странам сопоставимых данных за 2023 год в таблице нет.",
+          "meanWest": "Простое среднее показателей США и ЕС; не официальный объединённый демографический показатель.",
+          "sourceMethod": "Источники и методика",
+          "benchExport": "Средний ориентир: {value} ({region}, {year}, {sex})",
+          "roundedHelp": "Предлагаемый целевой возраст округляется до целого года.",
+          "sexAll": "Оба пола"
         }
       }
     };
@@ -278,6 +324,50 @@
     function localizedDate(lang,day,full=false) {
       return new Intl.DateTimeFormat(LOCALES[languageCode(lang)||'en'].intl,
         {timeZone:'UTC',year:'numeric',month:full?'long':'2-digit',day:'2-digit'}).format(new Date(day*86400000));
+    }
+
+    // Period life expectancy at birth, in years. National/aggregate totals are
+    // reported directly; never infer the both-sex value from male/female means.
+    const CIS_2023 = [
+      ['Russia',73.4,68.0,78.7],['Azerbaijan',76.0,73.5,78.4],
+      ['Armenia',77.7,74.1,81.0],['Kazakhstan',75.1,71.0,79.1],
+      ['Kyrgyzstan',72.0,68.2,76.5],['Moldova',71.9,67.5,76.4],
+      ['Tajikistan',76.5,75.2,78.2],['Uzbekistan',74.7,72.5,76.9]
+    ];
+    const BENCHMARK_SOURCES = {
+      cis: {name:'CIS-Stat, 2023, p. 53',url:"https://new.cisstat.org/documents/20143/870676/Monitoring%2Bof%2Blife%2Bquality%2Bindicators%2Bin%2Bthe%2Bcountries%2Bof%2Bthe%2BCom-monwealth%2Bof%2BIndependent%2BStates%2B2020-2023%2B%28statistical%2Babstract%2C%2Benglish%29.pdf/3932d6e6-530e-d738-e504-69cbe0bbf629?download=true&t=1733395231662&version=1.1#page=55"},
+      us: {name:'CDC / NCHS, 2024',url:"https://www.cdc.gov/nchs/products/databriefs/db548.htm"},
+      eu: {name:'Eurostat, 2024',url:"https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Mortality_and_life_expectancy_statistics"}
+    };
+    function averageColumns(rows) {
+      return [1,2,3].map(i=>rows.reduce((sum,row)=>sum+row[i],0)/rows.length);
+    }
+    const US_2024=['United States',79.0,76.5,81.4];
+    const EU_2024=['European Union',81.5,78.9,84.1];
+    const BENCHMARKS={
+      cis:{year:2023,values:averageColumns(CIS_2023),sources:['cis'],method:'meanCis'},
+      russia:{year:2023,values:CIS_2023[0].slice(1),sources:['cis']},
+      western:{year:2024,values:averageColumns([US_2024,EU_2024]),sources:['us','eu'],method:'meanWest'},
+      us:{year:2024,values:US_2024.slice(1),sources:['us']},
+      eu:{year:2024,values:EU_2024.slice(1),sources:['eu']}
+    };
+    function normalizeSex(value) {
+      return value==='male'||value==='female'?value:'both';
+    }
+    function normalizeRegion(value) {
+      return typeof value==='string'&&Object.prototype.hasOwnProperty.call(BENCHMARKS,value)?value:'auto';
+    }
+    function lifeBenchmark(lang,sex='both',region='auto') {
+      sex=normalizeSex(sex);
+      region=normalizeRegion(region);
+      const key=region==='auto'?(languageCode(lang)==='ru'?'cis':'western'):region;
+      const data=BENCHMARKS[key],raw=data.values[sex==='male'?1:sex==='female'?2:0];
+      return {key,sex,year:data.year,value:Math.round((raw+Number.EPSILON)*10)/10,
+        target:Math.round(raw),sources:data.sources,method:data.method||null};
+    }
+    function benchmarkLabel(lang,b) {
+      return tr(lang,'benchExport',{value:fmt(lang,b.value,1),region:tr(lang,b.key),year:b.year,
+        sex:tr(lang,b.sex==='both'?'sexAll':b.sex)});
     }
   </script>
   <style>
@@ -338,6 +428,18 @@
     .fields input { text-align: center; }
     #reference-age { width: 94px; }
     .reference-help { margin-top: 6px; }
+    .benchmark { margin: 18px auto 0; max-width: 720px; }
+    .benchmark-fields { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+    .benchmark-fields select { min-height: 40px; max-width: 100%; }
+    .benchmark-value { margin-top: 12px; }
+    .benchmark-value strong { font-size: 19px; font-variant-numeric: tabular-nums; }
+    .benchmark button { min-height: 36px; margin-top: 8px; padding: 5px 12px; font-size: 13px; }
+    .benchmark details { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .benchmark details summary { cursor: pointer; }
+    #benchmark-sources { display: flex; justify-content: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 6px; }
+    #benchmark-method { margin-top: 6px; }
+    .benchmark-result { margin: -4px 0 16px; text-align: center; font-size: 13px; color: var(--muted); }
+    @media print { .benchmark-result { margin: 5px 0; } :root[data-print-summary="false"] .benchmark-result { display: none; } }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
     input, select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
     input, button { min-height: 44px; padding: 9px 13px; }
@@ -465,6 +567,31 @@
       </div>
       <p id="error" role="alert" hidden></p>
       <p class="note reference-help" id="reference-help" data-i18n="ageHelp">Target age in years (1–150). This is a reference, not a lifespan prediction.</p>
+      <section class="benchmark" aria-labelledby="benchmark-title">
+        <div class="benchmark-fields">
+          <label class="field"><span data-i18n="sex">Sex (optional)</span><select id="benchmark-sex">
+            <option value="both" data-i18n="both">Not specified</option>
+            <option value="male" data-i18n="male">Male</option>
+            <option value="female" data-i18n="female">Female</option>
+          </select></label>
+          <label class="field"><span data-i18n="region">Comparison region</span><select id="benchmark-region">
+            <option value="auto" data-i18n="autoRegion">By language</option>
+            <option value="cis" data-i18n="cis">Russia &amp; CIS (8 countries)</option>
+            <option value="russia" data-i18n="russia">Russia</option>
+            <option value="western" data-i18n="western">US &amp; EU</option>
+            <option value="us" data-i18n="us">United States</option>
+            <option value="eu" data-i18n="eu">European Union</option>
+          </select></label>
+        </div>
+        <p class="benchmark-value" aria-live="polite"><span id="benchmark-title" data-i18n="average">Life expectancy at birth</span>: <strong id="benchmark-value"></strong> <span class="note" id="benchmark-region-year"></span></p>
+        <button id="use-benchmark" type="button" data-i18n-title="roundedHelp" title="The suggested target is rounded to a whole year."></button>
+        <p class="note" data-i18n="benchmarkHelp">Population data at birth, not your personal life expectancy or remaining years. The target stays independent.</p>
+        <details>
+          <summary data-i18n="sourceMethod">Sources and method</summary>
+          <p id="benchmark-method"></p>
+          <div id="benchmark-sources"></div>
+        </details>
+      </section>
       <p class="note privacy" data-i18n="privacy">Your birth date stays in your browser. No account or tracking.</p>
     </form>
     <noscript><p data-i18n="noscript">JavaScript is required to generate the calendar.</p></noscript>
@@ -477,6 +604,7 @@
         <div class="stat" id="winters-stat" hidden><dt data-i18n="winters" data-i18n-title="winterHelp" title="Winter starts on December 1">Winters ahead</dt><dd id="winters-ahead">0</dd></div>
         <div class="stat"><dt id="reference-label">80-year reference</dt><dd id="progress">0%</dd></div>
       </dl>
+      <p class="benchmark-result" id="benchmark-result"></p>
       <div class="calendar-heading">
         <div><h2 id="calendar-title" data-i18n="calendar">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
         <div class="actions no-print">
@@ -623,7 +751,7 @@
       if (options.kind === 'image') {
         // Keep 2x PNGs within common mobile canvas limits, including per-axis limits.
         // Reflow whole years rather than reducing image resolution for older users.
-        const margin = 20, header = 86, gap = 18, pitch = count > 135 ? 6 : 7;
+        const margin = 20, header = 98, gap = 18, pitch = count > 135 ? 6 : 7;
         for (let panels = 2; panels <= 3; panels++) {
           const rows = Math.ceil(count / panels);
           const width = 2 * margin + panels * (79 * pitch) + (panels - 1) * gap;
@@ -641,7 +769,7 @@
       const mm = options.paper === 'A3' ? [297, 420] : [210, 297];
       if (options.orientation === 'landscape') mm.reverse();
       const [width, height] = mm.map(v => v * 72 / 25.4);
-      const margin = 30, header = 80, gap = 12;
+      const margin = 30, header = 92, gap = 12;
       const availableWidth = width - 2 * margin, availableHeight = height - 2 * margin - header;
       let best = null;
       for (let panels = 1; panels <= Math.min(count, 5); panels++) {
@@ -674,6 +802,7 @@
       const plan = exportPlan(years.length, options);
       const palette = EXPORT_PALETTES[options.theme === 'dark' ? 'dark' : 'light'];
       const stats = calendarStats(birth, today, age);
+      const benchmark=lifeBenchmark(lang,options.sex,options.region);
       const highlight = options.highlight === true;
       const includeSummary = options.summary !== false;
       const pages = [];
@@ -691,15 +820,16 @@
           text(margin,margin+27,9,days+'  /  '+fmt(lang,stats.progress,1)+'%  ·  '+tr(lang,'reference',{age}),palette.muted);
           text(margin,margin+39,9,pair('yearsLived',stats.yearsLived,1)+'  /  '+pair('yearsAhead',stats.yearsAhead,1)+
             (LOCALES[lang].winter?'  /  '+pair('winters',stats.wintersAhead):''),palette.muted);
+          text(margin,margin+51,8,benchmarkLabel(lang,benchmark),palette.muted);
         }
         let lx=margin;
         for (const [key,state,advance] of [['lived','past',68],['today','today',62],['ahead','future',65]]) {
           if (state==='today' && !highlight) continue;
-          rect(lx,margin+48,7,7,palette[state],state==='future'?palette.border:null,0.6);
-          text(lx+11,margin+54,8,tr(lang,key),palette.muted);
+          rect(lx,margin+60,7,7,palette[state],state==='future'?palette.border:null,0.6);
+          text(lx+11,margin+66,8,tr(lang,key),palette.muted);
           lx+=advance;
         }
-        text(margin,margin+67,8,tr(lang,'referenceShort',{age}),palette.muted);
+        text(margin,margin+79,8,tr(lang,'referenceShort',{age}),palette.muted);
         if (plan.pages > 1) text(width-margin-48,margin+13,8,(pageIndex+1)+' / '+plan.pages,palette.muted);
         const slice = years.slice(pageIndex * panels * rows,(pageIndex+1)*panels*rows);
         const cell = pitch * .78, line = Math.min(.5,pitch*.12);
@@ -852,6 +982,7 @@
       const days = $('days');
       const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
       const ageInput = $('reference-age');
+      const sexInput=$('benchmark-sex'),regionInput=$('benchmark-region');
       const fields = [$('birth-day'), $('birth-month'), $('birth-year')];
       let lang = readLanguage();
       const t=(key,params)=>tr(lang,key,params);
@@ -902,6 +1033,21 @@
           details.append(summary,menu);host.append(details);
         }
       }
+      function renderBenchmark() {
+        const b=lifeBenchmark(lang,sexInput.value,regionInput.value);
+        $('benchmark-value').textContent=fmt(lang,b.value,1)+(lang==='ru'?' года':' years');
+        $('benchmark-region-year').textContent='· '+t(b.key)+' · '+t('dataYear',{year:b.year});
+        $('use-benchmark').textContent=t('useAverage',{age:b.target});
+        $('benchmark-result').textContent=benchmarkLabel(lang,b);
+        $('benchmark-method').textContent=b.method?t(b.method):'';
+        $('benchmark-method').hidden=!b.method;
+        const sources=$('benchmark-sources');sources.replaceChildren();
+        for(const key of b.sources){
+          const source=BENCHMARK_SOURCES[key],link=document.createElement('a');
+          link.href=source.url;link.textContent=source.name;link.target='_blank';link.rel='noopener noreferrer';
+          sources.append(link);
+        }
+      }
       function setLanguage(code,persist=false) {
         lang=languageCode(code)||'en';root.lang=lang;
         if(persist)try {localStorage.setItem(LANG_KEY,lang);} catch (_) {}
@@ -916,6 +1062,7 @@
         $('show').textContent=t(birth===null?'show':'update');
         $('winters-stat').hidden=!LOCALES[lang].winter;
         renderLanguageControls();
+        renderBenchmark();
         if(errorMessage)showError(errorMessage.key,errorMessage.extra);
         if(birth!==null){
           exportRequest++;clearDownload();exportStatus('');
@@ -938,6 +1085,7 @@
       }
       function render() {
         const stats = calendarStats(birth, today, referenceAge);
+        renderBenchmark();
         $('reference-label').textContent = t('reference',{age:referenceAge});
         $('reference-note').textContent = t('referenceNote',{age:referenceAge});
         $('years-lived').textContent=fmt(lang,stats.yearsLived,1);
@@ -1018,6 +1166,14 @@
         ageInput.value = String(age);
         render();
       });
+      for(const field of [sexInput,regionInput])field.addEventListener('change',()=>{
+        exportRequest++;clearDownload();exportStatus('');renderBenchmark();
+      });
+      $('use-benchmark').addEventListener('click',()=>{
+        ageInput.value=String(lifeBenchmark(lang,sexInput.value,regionInput.value).target);
+        if(birth!==null)$('birth-form').requestSubmit();
+        else ageInput.focus();
+      });
       days.addEventListener('click', event => {
         const cell = event.target.closest('[data-day]');
         if (cell) selectDay(Number(cell.dataset.day));
@@ -1095,7 +1251,7 @@
         el.hidden=!message;el.textContent=message;el.dataset.error=String(error);
       }
       function options(kind) {
-        return {kind,lang,age:referenceAge,highlight:highlight.checked,summary:includeSummary.checked,
+        return {kind,lang,age:referenceAge,sex:sexInput.value,region:regionInput.value,highlight:highlight.checked,summary:includeSummary.checked,
           paper:$('export-paper').value,orientation:$('export-orientation').value,layout:$('export-layout').value,
           theme:kind==='pdf'?'light':$('export-theme').value==='current'?
             (getComputedStyle(root).colorScheme==='dark'?'dark':'light'):$('export-theme').value};
@@ -1141,6 +1297,8 @@
         delete copy.dataset.theme;
         copy.dataset.referenceAge = String(referenceAge);
         copy.dataset.language = lang;
+        copy.dataset.benchmarkSex=normalizeSex(sexInput.value);
+        copy.dataset.benchmarkRegion=normalizeRegion(regionInput.value);
         copy.lang=lang;
         copy.querySelector('#reference-age').setAttribute('value', String(referenceAge));
         copy.querySelector('#export-panel').hidden = true;
@@ -1161,6 +1319,8 @@
         exportStatus(t('ready',{format:'HTML'}));
         } catch(error) {exportStatus(t('failed',{format:'HTML'}),true);}
       });
+      sexInput.value=normalizeSex(root.dataset.benchmarkSex);
+      regionInput.value=normalizeRegion(root.dataset.benchmarkRegion);
       setLanguage(lang);
       window.addEventListener('storage',event=>{if(event.key===LANG_KEY||event.key===null){const next=readLanguage();if(next!==lang)setLanguage(next);}});
       referenceAge = parseReferenceAge(root.dataset.referenceAge) ?? DEFAULT_REFERENCE_AGE;
