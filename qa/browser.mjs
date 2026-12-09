@@ -12,9 +12,10 @@ import { mkdtemp } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url));
 const dir = await mkdtemp(join(tmpdir(), 'days-calendar-qa-'));
+let hostedExport=null;
 const server = createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
-  res.end(html);
+  res.end(req.url==='/exported.html'&&hostedExport?hostedExport:html);
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port;
@@ -234,6 +235,38 @@ try {
       assert.equal(await offline.locator('#reference-label').textContent(),'100-year reference');
       assert.equal(await offline.locator('#export-today').isChecked(),false);
       await offline.close();
+      hostedExport=saved.data;
+      const websitePrefs=()=>page.evaluate(()=>Object.fromEntries(
+        ['calendar','theme','language'].map(key=>[key,localStorage.getItem('days-of-your-life.'+key)])));
+      const originalPrefs=await websitePrefs();
+      const hosted=await context.newPage();
+      hosted.on('pageerror',error=>errors.push(String(error)));
+      await hosted.goto(url+'/exported.html');
+      assert.equal(await hosted.locator('[data-day]').count(),count);
+      await hosted.locator('#theme-toggle').click();
+      await hosted.locator('#language-toggle').click();
+      assert.equal(await hosted.evaluate(()=>localStorage.getItem('days-of-your-life.standalone.language')),'ru');
+      assert.deepEqual(await websitePrefs(),originalPrefs);
+      hosted.once('dialog',dialog=>dialog.accept());
+      await Promise.all([hosted.waitForNavigation(),hosted.locator('#reset-settings').click()]);
+      assert.equal(await hosted.locator('[data-day]').count(),count);
+      assert.deepEqual(await websitePrefs(),originalPrefs);
+      assert.equal(await hosted.evaluate(()=>localStorage.getItem('days-of-your-life.standalone.theme')),null);
+      assert.equal(await hosted.evaluate(()=>localStorage.getItem('days-of-your-life.standalone.language')),null);
+      await hosted.close();
+      const blocked=await context.newPage();
+      blocked.on('pageerror',error=>errors.push(String(error)));
+      await blocked.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('Storage denied','SecurityError');};});
+      await blocked.goto(url);
+      await blocked.locator('#theme-toggle').click();
+      assert.equal(await blocked.locator('#storage-warning').isVisible(),true);
+      await blocked.locator('#language-toggle').click();
+      assert.match(await blocked.locator('#storage-warning').textContent(),/Браузер/);
+      await blocked.locator('#reference-age').fill('81');
+      await blocked.locator('#show').click();
+      assert.equal(await blocked.locator('#storage-warning').isVisible(),true);
+      assert.deepEqual(await websitePrefs(),originalPrefs);
+      await blocked.close();
       for(const width of [320,390,768,1280]) {
         await page.setViewportSize({width,height:900});
         const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);

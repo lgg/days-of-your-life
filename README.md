@@ -120,7 +120,7 @@ The combined Russia & CIS and US & EU benchmarks are unweighted arithmetic means
 
 All calculations and file generation happen on your device. No account, analytics, location lookup or server-side processing is required.
 
-Birth date, target age, sex, region, language, theme and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
+Birth date, target age, sex, region, language, theme and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. If the browser blocks storage writes, a warning is shown. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
 
 Standalone HTML exports contain their own calendar data and use a separate language/theme preference namespace. Resetting an exported file does not erase the website's calendar profile. Share them only if you intend to share that information.
 

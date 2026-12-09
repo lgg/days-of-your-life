@@ -1182,6 +1182,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       cmapLines.push('endcmap','CMapName currentdict /CMap defineresource pop','end','end');
       return {bytes,encoding:gids.map(g=>pdfHex(g)).join(''),widths,cmap:cmapLines.join('\n')+'\n',
         bbox:[36,38,40,42].map(p=>scale(i16(head+p))),ascent:scale(i16(hhea+4)),descent:scale(i16(hhea+6)),
+        capHeight:tables['OS/2']&&u16(tables['OS/2'])>=2?scale(i16(tables['OS/2']+88)):scale(i16(hhea+4)),
         encode:value=>Array.from(value,char=>pdfHex(ids.get(char))).join('')};
     }
     function pdfStreamObject(data,extra='') {
@@ -1190,7 +1191,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function addPdfUnicodeFont(objects,font) {
       const fileId=objects.length+1,descriptorId=fileId+1,mapId=fileId+2,cmapId=fileId+3,cidId=fileId+4,typeId=fileId+5;
       objects.push(pdfStreamObject(pdfBytesHex(font.bytes)+'>\n',' /Filter /ASCIIHexDecode /Length1 '+font.bytes.length));
-      objects.push('<< /Type /FontDescriptor /FontName /Roboto-Regular /Flags 32 /FontBBox ['+font.bbox.join(' ')+'] /ItalicAngle 0 /Ascent '+font.ascent+' /Descent '+font.descent+' /CapHeight '+font.ascent+' /StemV 80 /FontFile2 '+fileId+' 0 R >>');
+      objects.push('<< /Type /FontDescriptor /FontName /Roboto-Regular /Flags 32 /FontBBox ['+font.bbox.join(' ')+'] /ItalicAngle 0 /Ascent '+font.ascent+' /Descent '+font.descent+' /CapHeight '+font.capHeight+' /StemV 80 /FontFile2 '+fileId+' 0 R >>');
       objects.push(pdfStreamObject(font.encoding+'>\n',' /Filter /ASCIIHexDecode'));
       objects.push(pdfStreamObject(font.cmap));
       objects.push('<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Roboto-Regular /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor '+descriptorId+' 0 R /CIDToGIDMap '+mapId+' 0 R /DW 1000 /W [1 ['+font.widths.join(' ')+']] >>');
