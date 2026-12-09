@@ -213,7 +213,7 @@
           "changeCalendar": "Choose another calendar",
           "calendarChooser": "Add to calendar",
           "calendarPreview": "{title} · {date} · All day",
-          "calendarHelp": "Choose a calendar to open an event draft, or download an .ics file and import it. Nothing is saved automatically.",
+          "calendarEventHelp": "Choose a calendar to open an event draft, or download an .ics file and import it. Nothing is saved automatically.",
           "calendarPrivacy": "The selected date, day number and event text are sent only when you open a calendar service or share the file.",
           "calendarGoogle": "Google Calendar",
           "calendarApple": "Apple Calendar (.ics)",
@@ -225,6 +225,9 @@
           "calendarPreferred": "Preferred calendar: {provider}",
           "calendarNoPreference": "No preferred calendar",
           "calendarShareFailed": "Could not share the file. Download the .ics file instead.",
+          "calendarSelectDay": "Choose a day to add: click a square in the calendar or use Go to day.",
+          "calendarFileReady": "Calendar file ready. Open it in your calendar app.",
+          "notificationClose": "Dismiss notification",
           "calendarEventTitle": "Day {number} of my life",
           "calendarEventDescription": "Day {number} of my life — a personal milestone.\nCreated with Days of Your Life."
         }
@@ -379,7 +382,7 @@
           "changeCalendar": "Выбрать другой календарь",
           "calendarChooser": "Добавить в календарь",
           "calendarPreview": "{title} · {date} · Весь день",
-          "calendarHelp": "Выбери календарь, чтобы открыть черновик события, или скачай файл .ics и импортируй его. Событие не сохраняется автоматически.",
+          "calendarEventHelp": "Выбери календарь, чтобы открыть черновик события, или скачай файл .ics и импортируй его. Событие не сохраняется автоматически.",
           "calendarPrivacy": "Дата, номер дня и текст события передаются только при открытии календарного сервиса или отправке файла.",
           "calendarGoogle": "Google Calendar",
           "calendarApple": "Apple Calendar (.ics)",
@@ -391,6 +394,9 @@
           "calendarPreferred": "Выбранный календарь: {provider}",
           "calendarNoPreference": "Календарь не выбран",
           "calendarShareFailed": "Не удалось поделиться файлом. Скачай файл .ics.",
+          "calendarSelectDay": "Выбери день: нажми на квадратик в календаре или воспользуйся кнопкой «К выбранному дню».",
+          "calendarFileReady": "Файл события готов. Открой его в приложении календаря.",
+          "notificationClose": "Закрыть уведомление",
           "calendarEventTitle": "{number}-й день моей жизни",
           "calendarEventDescription": "{number}-й день моей жизни — личная памятная дата.\nСоздано в «Дни твоей жизни»."
         }
@@ -572,8 +578,7 @@
     #jump-dialog .field input { width: 100%; min-width: 0; }
     #jump-dialog .field input[aria-invalid="true"] { border-color: var(--accent); }
     #jump-dialog .field[data-active="true"] > span { color: var(--fg); font-weight: 550; }
-    #jump-error, #jump-preview { margin-top: 10px; overflow-wrap: anywhere; }
-    #jump-error { color: var(--accent); }
+    #jump-preview { margin-top: 10px; overflow-wrap: anywhere; }
     #help-dialog .note { margin: 0 0 12px; }
     #help-dialog details { margin-top: 12px; color: var(--muted); font-size: 13px; }
     #help-dialog summary { cursor: pointer; }
@@ -597,7 +602,7 @@
     button.primary { color: var(--button-fg); background: var(--button-bg); border-color: var(--button-bg); }
     button.primary:hover { opacity: .85; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    #error, #storage-warning { color: var(--accent); margin: 10px 0 0; }
+    .fields input[aria-invalid="true"] { border-color: var(--accent); }
     .privacy { margin-top: 12px; }
     .results { margin-top: 34px; }
     .summary { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; display: flex; justify-content: center; gap: 24px 18px; flex-wrap: wrap; }
@@ -605,6 +610,7 @@
     .stat dt { font-size: 13px; color: var(--muted); }
     .stat dd { font-size: clamp(24px, 4vw, 34px); line-height: 1.2; margin: 5px 0 0; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
     .calendar-heading { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 24px 0 12px; }
+    @media screen { .calendar-heading { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-block: 8px; } }
     h2 { font-size: 19px; margin: 0; font-weight: 600; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .legend { display: flex; gap: 10px 18px; flex-wrap: wrap; margin: 12px 0; color: var(--muted); font-size: 13px; }
@@ -624,15 +630,27 @@
     .day:not(.outside):hover, .day.selected { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
     .detail { position: sticky; bottom: 0; z-index: 2; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; min-height: 44px; font-size: 13px; }
     #day-detail { overflow-wrap: anywhere; }
-    .calendar-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }
+    .calendar-actions { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 4px; max-width: 100%; }
+    .actions .calendar-action { min-height: 44px; padding: 9px 13px; }
+    .actions #calendar-change { padding-inline: 9px; }
     .calendar-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; max-width: 100%; padding: 6px 10px; font: inherit; font-weight: 550; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; text-decoration: none; overflow-wrap: anywhere; }
     .calendar-action:hover { border-color: var(--muted); }
     .calendar-action svg { width: 17px; height: 17px; flex: none; }
     .calendar-choices { display: grid; gap: 8px; margin-block: 14px; }
     .calendar-choices .calendar-action { justify-content: space-between; min-height: 44px; }
     .calendar-choices .calendar-action[aria-current="true"] { border-color: var(--muted); }
-    #calendar-preview, #calendar-status { overflow-wrap: anywhere; }
-    #calendar-status { color: var(--accent); }
+    #calendar-preview { overflow-wrap: anywhere; }
+    .notification-stack { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 20; display: grid; gap: 8px; width: min(390px, calc(100vw - 28px)); pointer-events: none; }
+    .notification { display: flex; gap: 10px; align-items: flex-start; padding: 12px 10px 12px 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 5px 24px rgba(0,0,0,.24); pointer-events: auto; font-size: 13px; line-height: 1.45; }
+    .notification-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--muted); }
+    .notification[data-kind="error"] .notification-icon { color: var(--accent); }
+    .notification[data-kind="success"] .notification-icon { color: #438b64; }
+    .notification-message { flex: 1; min-width: 0; padding-block: 2px; overflow-wrap: anywhere; white-space: pre-line; }
+    .notification-close { flex: none; display: grid; place-items: center; min-height: 30px; width: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+    .notification-close:hover { color: var(--fg); background: var(--line); }
+    .notification-close svg { width: 18px; height: 18px; }
+    @media (max-width: 420px) { .notification-stack { right: 12px; left: 12px; width: auto; } }
+    @media (prefers-reduced-motion: no-preference) { .notification { animation: notification-in .16s ease-out; } @keyframes notification-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } } }
     #calendar-dialog .note + .note { margin-top: 8px; }
     footer { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 16px; color: var(--muted); font-size: 13px; justify-content: center; }
     a { color: inherit; text-underline-offset: 3px; }
@@ -683,8 +701,6 @@
     .export-check input { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--button-bg); }
     .export-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 12px; }
     .export-group h3 { font-size: 13px; font-weight: 600; width: 100%; margin: 0; }
-    #export-status { margin-top: 10px; }
-    #export-status[data-error="true"] { color: var(--accent); }
     #export-download { display: inline-block; margin-top: 8px; overflow-wrap: anywhere; }
     #export-pdf-size { flex-basis: 100%; }
     button:disabled { cursor: wait; opacity: .65; }
@@ -741,8 +757,6 @@
         </select></label>
         <button class="primary" id="show" type="submit">Show calendar</button>
       </div>
-      <p id="error" role="alert" hidden></p>
-      <p id="storage-warning" role="status" data-i18n="storageWarning" hidden></p>
       <section class="benchmark" aria-labelledby="benchmark-title">
         <p class="benchmark-value" aria-live="polite"><span id="benchmark-title" data-i18n="average">Life expectancy</span>: <strong id="benchmark-value"></strong> <span class="note" id="benchmark-region-year"><span id="benchmark-region-label"></span> · <span id="benchmark-data-year"></span></span></p>
         <button id="use-benchmark" type="button"></button>
@@ -770,11 +784,10 @@
       <p class="note" id="jump-range"></p>
       <form id="jump-form" autocomplete="off" novalidate>
         <div class="jump-fields">
-          <label id="jump-number-field" class="field"><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" placeholder="7777" aria-describedby="jump-range jump-error jump-preview" autofocus></label>
-          <label id="jump-date-field" class="field"><span data-i18n="goDate">By date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-error jump-preview"></label>
+          <label id="jump-number-field" class="field"><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" placeholder="7777" aria-describedby="jump-range jump-preview" autofocus></label>
+          <label id="jump-date-field" class="field"><span data-i18n="goDate">By date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-preview"></label>
         </div>
         <p class="note" id="jump-preview" aria-live="polite" hidden></p>
-        <p id="jump-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button type="button" id="jump-cancel" data-i18n="cancel">Cancel</button>
           <button type="submit" class="primary" data-i18n="go">Go</button>
@@ -784,7 +797,7 @@
     <dialog id="calendar-dialog" class="no-print" aria-labelledby="calendar-title-dialog" aria-describedby="calendar-preview calendar-help-event">
       <div class="dialog-header"><h2 id="calendar-title-dialog" data-i18n="calendarChooser">Add to calendar</h2><button type="button" class="dialog-close" id="calendar-close" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <p id="calendar-preview"></p>
-      <p class="note" id="calendar-help-event" data-i18n="calendarHelp">Choose a calendar to open an event draft, or download an .ics file and import it. Nothing is saved automatically.</p>
+      <p class="note" id="calendar-help-event" data-i18n="calendarEventHelp">Choose a calendar to open an event draft, or download an .ics file and import it. Nothing is saved automatically.</p>
       <div class="calendar-choices">
         <a class="calendar-action" data-calendar-provider="google" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span data-i18n="calendarGoogle">Google Calendar</span><span aria-hidden="true">↗</span></a>
         <a class="calendar-action" data-calendar-provider="apple"><span data-i18n="calendarApple">Apple Calendar (.ics)</span><span aria-hidden="true">↓</span></a>
@@ -795,7 +808,6 @@
       </div>
       <p class="note" id="calendar-preference" aria-live="polite"></p>
       <button type="button" id="calendar-ask" data-i18n="calendarAsk">Choose every time</button>
-      <p class="note" id="calendar-status" role="status" hidden></p>
       <p class="note" data-i18n="calendarPrivacy">The selected date, day number and event text are sent only when you open a calendar service or share the file.</p>
     </dialog>
     <noscript><p data-i18n="noscript">JavaScript is required to generate the calendar.</p></noscript>
@@ -812,6 +824,11 @@
       <div class="calendar-heading">
         <div><h2 id="calendar-title" data-i18n="calendar">Your calendar</h2><p class="note no-print" id="calendar-birth"></p></div>
         <div class="actions no-print">
+          <div id="calendar-actions" class="calendar-actions">
+            <button type="button" class="calendar-action" id="calendar-add" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span data-i18n="addCalendar">Add to calendar</span></button>
+            <a class="calendar-action" id="calendar-quick" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="calendar-quick-label"></span></a>
+            <button type="button" class="calendar-action" id="calendar-change" data-i18n-title="changeCalendar" data-i18n-aria="changeCalendar" title="Choose another calendar" aria-label="Choose another calendar" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
           <button type="button" id="jump" data-i18n="jump">Go to today</button>
           <button type="button" id="jump-day" data-i18n="goDay" aria-haspopup="dialog">Go to day</button>
           <button type="button" id="open-export" aria-expanded="false" aria-controls="export-panel" data-i18n="export">Export</button>
@@ -845,7 +862,6 @@
           <button type="button" id="print" data-i18n="print">Print</button>
           <span class="note" data-i18n="htmlHelp">HTML remains interactive; today's marker updates automatically.</span>
         </div>
-        <p class="note" id="export-status" role="status" hidden></p>
         <a id="export-download" class="note" target="_blank" rel="noopener" hidden data-i18n="downloadDefault">Download generated file</a>
       </section>
       <div class="legend">
@@ -855,14 +871,7 @@
       </div>
       <p class="note print-reference" id="reference-note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
       <div id="days" class="calendar" tabindex="0" role="group" aria-label="Daily life calendar" data-i18n-aria="calendarAria" aria-describedby="calendar-help day-detail"></div>
-      <div class="detail">
-        <p id="day-detail" aria-live="polite"></p>
-        <div id="calendar-actions" class="calendar-actions" hidden>
-          <button type="button" class="calendar-action" id="calendar-add" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span data-i18n="addCalendar">Add to calendar</span></button>
-          <a class="calendar-action" id="calendar-quick" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="calendar-quick-label"></span></a>
-          <button type="button" class="calendar-action" id="calendar-change" data-i18n-title="changeCalendar" data-i18n-aria="changeCalendar" title="Choose another calendar" aria-label="Choose another calendar" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        </div>
-      </div>
+      <p class="detail" id="day-detail" aria-live="polite"></p>
     </section>
     <footer>
       <a href="https://github.com/lgg/days-of-your-life" data-i18n="source">Source on GitHub</a>
@@ -1378,7 +1387,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       } catch (_) {return false;}
     }
     function calendarEvent(birth,day,today,end,lang) {
-      if(![birth,day,today,end].every(Number.isSafeInteger)||birth>today||day<=today||day<birth||day>=end)return null;
+      if(![birth,day,today,end].every(Number.isSafeInteger)||birth>today||day<birth||day>=end)return null;
       const number=day-birth+1, date=iso(day), endDate=iso(day+1);
       const params={number:fmt(lang,number)};
       return {day,number,date,endDate,title:tr(lang,'calendarEventTitle',params),
@@ -1501,8 +1510,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       let lang = readLanguage();
       const t=(key,params)=>tr(lang,key,params);
       const number={format:value=>fmt(lang,value)};
-      let errorMessage=null;
       let birth = null, today = localToday(), end = null, selected = null, referenceAge = DEFAULT_REFERENCE_AGE;
+      let explicitSelection=false;
       let downloadUrl = null, exportRequest = 0;
       // Standalone HTML keeps its embedded calendar separate from the website profile.
       const standalone=Boolean(root.dataset.birth);
@@ -1531,18 +1540,81 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       // Save a small clean document template before any of the day cells exist.
       const exportTemplate = root.cloneNode(true);
+      const notifications=new Map();
+      const notificationIcons={
+        info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+        error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01"/>',
+        success:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+      };
+      function notificationParent() {
+        return document.querySelector('dialog[open]')||document.body;
+      }
+      function dismissNotification(group,restoreFocus=false) {
+        const entry=notifications.get(group);
+        if(!entry)return;
+        clearTimeout(entry.timer);
+        const host=entry.node.parentElement;
+        const focused=entry.node.contains(document.activeElement);
+        entry.node.remove();notifications.delete(group);
+        if(host&&!host.childElementCount)host.remove();
+        if(restoreFocus&&focused&&entry.previousFocus?.isConnected)entry.previousFocus.focus({preventScroll:true});
+      }
+      function scheduleNotification(entry) {
+        clearTimeout(entry.timer);
+        if(!entry.hovered&&!entry.focused)entry.timer=setTimeout(()=>dismissNotification(entry.group),entry.duration);
+      }
+      function updateNotification(entry) {
+        entry.message.textContent=entry.messageFor();
+        entry.close.setAttribute('aria-label',t('notificationClose'));
+        entry.close.title=t('notificationClose');
+      }
+      function notify(group,messageFor,kind='info') {
+        const parent=notificationParent(),value=messageFor();
+        const previous=notifications.get(group);
+        if(previous&&previous.node.parentElement?.parentElement===parent&&previous.kind===kind&&previous.message.textContent===value) {
+          previous.messageFor=messageFor;scheduleNotification(previous);return;
+        }
+        dismissNotification(group);
+        let host=Array.from(parent.children).find(node=>node.classList.contains('notification-stack'));
+        if(!host) {
+          host=document.createElement('div');host.className='notification-stack no-print';parent.append(host);
+        }
+        const node=document.createElement('div');node.className='notification';node.dataset.kind=kind;node.dataset.notification=group;
+        const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','notification-icon');icon.setAttribute('aria-hidden','true');
+        icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.innerHTML=notificationIcons[kind];
+        const message=document.createElement('span');message.className='notification-message';message.setAttribute('role',kind==='error'?'alert':'status');message.setAttribute('aria-atomic','true');
+        const close=document.createElement('button');close.type='button';close.className='notification-close';
+        close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+        const entry={group,node,message,close,messageFor,kind,duration:kind==='error'?10000:8000,timer:null,hovered:false,focused:false,previousFocus:document.activeElement};
+        notifications.set(group,entry);node.append(icon,message,close);host.append(node);updateNotification(entry);
+        close.addEventListener('click',()=>dismissNotification(group,true));
+        node.addEventListener('pointerenter',()=>{entry.hovered=true;clearTimeout(entry.timer);});
+        node.addEventListener('pointerleave',()=>{entry.hovered=false;scheduleNotification(entry);});
+        node.addEventListener('focusin',()=>{entry.focused=true;clearTimeout(entry.timer);});
+        node.addEventListener('focusout',event=>{if(!node.contains(event.relatedTarget)){entry.focused=false;scheduleNotification(entry);}});
+        scheduleNotification(entry);
+      }
+      function notifyText(group,key,params={},kind='info') {
+        notify(group,()=>t(key,typeof params==='function'?params():params),kind);
+      }
+      function refreshNotifications() {
+        for(const entry of notifications.values())updateNotification(entry);
+      }
+      function dismissDialogNotifications(dialog) {
+        for(const [group,entry] of notifications)if(dialog.contains(entry.node))dismissNotification(group);
+      }
       function showStorageWarning() {
-        $('storage-warning').textContent=t('storageWarning');
-        $('storage-warning').hidden=false;
+        notifyText('storage','storageWarning',{},'error');
       }
       const syncThemeButton=bindThemeControls(root, $('theme-toggle'), themeMedia,
         target=>t(target==='light'?'switchLight':'switchDark'),()=>{
           if(birth!==null&&$('export-theme').value==='current')invalidateExport();
         },showStorageWarning);
       function showError(key,extra=null) {
-        errorMessage=key?{key,extra}:null;
-        $('error').textContent = key?t(key)+(extra?t(extra,{date:birth===null?'':iso(birth),age:referenceAge}):''):'';
-        $('error').hidden = !key;
+        if(!key){dismissNotification('form');return;}
+        const params={date:birth===null?'':iso(birth),age:referenceAge};
+        notify('form',()=>t(key)+(extra?t(extra,params):''),'error');
       }
       function makeFlag(code) {
         const node=document.createElement('span');node.className='flag';node.setAttribute('aria-hidden','true');
@@ -1619,7 +1691,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         syncThemeButton();
         renderBenchmark();
         if($('jump-dialog').open){updateJumpRange();validateJump(false);}
-        if(errorMessage)showError(errorMessage.key,errorMessage.extra);
+        refreshNotifications();
         if(birth!==null){
           invalidateExport();render(true);
         }
@@ -1628,19 +1700,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return localizedDate(lang,day,true)+' · '+t('day')+' '+number.format(day-birth+1)+' · '+
           t(day<today?'lived':day===today?'today':'ahead');
       }
-      function selectDay(day, scroll = false) {
+      function selectDay(day, scroll = false, explicit = true) {
         if (birth === null || day < birth || day >= end) return;
         const cell = days.querySelector('[data-day="' + day + '"]');
         if (!cell) return;
         if (selected !== null) days.querySelector('.selected')?.classList.remove('selected');
         selected = day;
-        cell.classList.add('selected');
+        explicitSelection=explicit;
+        if(explicit)cell.classList.add('selected');
+        if(explicit)dismissNotification('calendar-selection');
         $('day-detail').textContent = describe(day);
         syncCalendarEvent();
         if (scroll) cell.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       function render(keepSelection=false) {
-        const previousSelection=selected;
+        const previousSelection=selected,wasExplicit=explicitSelection;
         const stats = calendarStats(birth, today, referenceAge);
         renderBenchmark();
         $('reference-label').textContent = t('reference',{age:referenceAge});
@@ -1678,7 +1752,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         root.setAttribute('data-has-calendar','');
         $('show').textContent = t('update');
         selected = null;
-        selectDay(keepSelection&&previousSelection!==null&&previousSelection>=birth&&previousSelection<end?previousSelection:today);
+        const preserve=keepSelection&&wasExplicit&&previousSelection!==null&&previousSelection>=birth&&previousSelection<end;
+        selectDay(preserve?previousSelection:today,false,preserve);
         updatePdfInfo();
         if($('jump-dialog').open){updateJumpRange();validateJump(false);}
       }
@@ -1690,7 +1765,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(birth!==null)invalidateExport();
         if (birth !== null && birth <= today) render(true);
         else if (birth !== null) {
-          birth = null; end = null; selected = null;
+          birth = null; end = null; selected = null; explicitSelection=false;
           days.replaceChildren();
           $('results').hidden = true;
           root.removeAttribute('data-has-calendar');
@@ -1704,16 +1779,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $('birth-form').addEventListener('submit', event => {
         event.preventDefault();
         refresh();
+        for(const field of [...fields,ageInput])field.removeAttribute('aria-invalid');
         const candidate = parseBirth(...fields.map(input => input.value), today);
         if (candidate === null) {
           showError('badBirth',birth===null?null:'oldCalendar');
           const invalid = fields.find(input => !input.validity.valid);
+          (invalid || fields[0]).setAttribute('aria-invalid','true');
           (invalid || fields[0]).focus();
           return;
         }
         const age = parseReferenceAge(ageInput.value);
         if (age === null) {
           showError('badAge',birth===null?null:'oldAge');
+          ageInput.setAttribute('aria-invalid','true');
           ageInput.focus();
           return;
         }
@@ -1725,6 +1803,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         persistProfile();
         render();
       });
+      for(const field of [...fields,ageInput])field.addEventListener('input',()=>field.removeAttribute('aria-invalid'));
       for(const field of [sexInput,regionInput])field.addEventListener('change',()=>{
         invalidateExport();renderBenchmark();persistProfile();
       });
@@ -1735,9 +1814,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       days.addEventListener('click', event => {
         const cell = event.target.closest('[data-day]');
-        if (cell) selectDay(Number(cell.dataset.day));
+        if (cell) {
+          refresh();
+          selectDay(Number(cell.dataset.day));
+        }
       });
       days.addEventListener('keydown', event => {
+        refresh();
         if (selected === null) return;
         const columns = Number(getComputedStyle(root).getPropertyValue('--columns'));
         const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
@@ -1771,12 +1854,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         jumpDate.min=iso(birth);jumpDate.max=iso(end-1);
         jumpNumber.max=String(end-birth);
       }
-      function validateJump(required=true){
+      function validateJump(required=true,report=false){
         const mode=jumpMode(),input=mode==='number'?jumpNumber:mode==='date'?jumpDate:null;
         const result=input?resolveJump(mode,input.value,birth,end):{error:'jumpEmpty'};
         const error=result.error&&(required||mode)?result.error:null;
-        $('jump-error').hidden=!error;
-        $('jump-error').textContent=error?t(error,jumpParams()):'';
+        if(error&&report)notifyText('jump',error,jumpParams,'error');
+        else if(!error)dismissNotification('jump');
         for(const [name,field] of [['number',jumpNumber],['date',jumpDate]]){
           field.setAttribute('aria-invalid',String(Boolean(error)&&name===mode));
           $('jump-'+name+'-field').dataset.active=String(name===mode);
@@ -1802,7 +1885,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(field===jumpNumber)field.select();
       });
       for(const [name,field] of [['number',jumpNumber],['date',jumpDate]]){
-        const edited=()=>{lastEditedJumpField=name;validateJump(false);};
+        const edited=()=>{lastEditedJumpField=name;validateJump(false,true);};
         field.addEventListener('input',edited);
         field.addEventListener('change',edited);
       }
@@ -1818,14 +1901,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         };
         dialog.addEventListener('pointerdown',event=>{outsideDown=outside(event);});
         dialog.addEventListener('click',event=>{if(outsideDown&&outside(event))dialog.close();outsideDown=false;});
-        dialog.addEventListener('close',()=>{outsideDown=false;});
+        dialog.addEventListener('close',()=>{outsideDown=false;dismissDialogNotifications(dialog);});
       }
       bindDialogClose(jumpDialog,$('jump-close'));
       $('jump-cancel').addEventListener('click',()=>jumpDialog.close());
       jumpForm.addEventListener('submit',event=>{
         event.preventDefault();
         refresh();
-        const result=validateJump();
+        const result=validateJump(true,true);
         if(result.error){(jumpMode()==='date'?jumpDate:jumpNumber).focus();return;}
         jumpDialog.close();
         days.focus({preventScroll:true});
@@ -1849,10 +1932,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
       function renderCalendarActions() {
-        $('calendar-actions').hidden=!currentEvent;
-        calendarAdd.hidden=Boolean(preferredCalendar);
-        calendarQuick.hidden=!preferredCalendar;
-        calendarChange.hidden=!preferredCalendar;
+        const hasQuick=Boolean(preferredCalendar&&currentEvent);
+        calendarAdd.hidden=hasQuick;
+        calendarQuick.hidden=!hasQuick;
+        calendarChange.hidden=!hasQuick;
         const providerLabel=preferredCalendar?t(CALENDAR_PROVIDERS[preferredCalendar]):'';
         $('calendar-quick-label').textContent=preferredCalendar?t('addToProvider',{provider:providerLabel}):'';
         configureCalendarLink(calendarQuick,preferredCalendar);
@@ -1873,8 +1956,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function syncCalendarEvent() {
         releaseEventFile();
-        currentEvent=calendarEvent(birth,selected,today,end,lang);
-        $('calendar-status').hidden=true;
+        currentEvent=calendarEvent(birth,explicitSelection?selected:null,today,end,lang);
+        dismissNotification('calendar-share');
         if(currentEvent) {
           const contents=renderCalendarIcs(currentEvent);
           const blob=new Blob([contents],{type:'text/calendar;charset=utf-8'});
@@ -1892,11 +1975,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         refresh();
         if(currentEvent)return true;
         if(event)event.preventDefault();
+        notifyText('calendar-selection','calendarSelectDay');
         return false;
       }
       function openCalendarChooser() {
         if(!validCalendarSelection())return;
-        $('calendar-status').hidden=true;
+        dismissNotification('calendar-share');
         renderCalendarActions();
         if(!calendarDialog.open)calendarDialog.showModal();
       }
@@ -1909,9 +1993,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       for(const link of calendarChoices)link.addEventListener('click',event=>{
         if(!validCalendarSelection(event))return;
-        rememberCalendar(link.dataset.calendarProvider);
+        const provider=link.dataset.calendarProvider;
+        rememberCalendar(provider);
+        if(!calendarUrl(provider,currentEvent))notifyText('calendar-file','calendarFileReady',{},'success');
       });
-      calendarQuick.addEventListener('click',validCalendarSelection);
+      calendarQuick.addEventListener('click',event=>{
+        if(validCalendarSelection(event)&&!calendarUrl(preferredCalendar,currentEvent))notifyText('calendar-file','calendarFileReady',{},'success');
+      });
       $('calendar-ask').addEventListener('click',()=>{
         rememberCalendar(null);
         calendarChoices[0].focus({preventScroll:true});
@@ -1919,12 +2007,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $('calendar-share').addEventListener('click',async()=>{
         if(!validCalendarSelection()||!eventFile)return;
         const sharedFile=eventFile;
-        $('calendar-status').hidden=true;
+        dismissNotification('calendar-share');
         try {await navigator.share({files:[sharedFile],title:currentEvent.title});}
         catch(error) {
           if(error.name!=='AbortError'&&eventFile===sharedFile){
-            $('calendar-status').textContent=t('calendarShareFailed');
-            $('calendar-status').hidden=false;
+            notifyText('calendar-share','calendarShareFailed',{},'error');
           }
         }
       });
@@ -2012,8 +2099,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         $(id).addEventListener('change',updatePdfInfo);
       }
       function exportStatus(message,error=false) {
-        const el=$('export-status');
-        el.hidden=!message;el.textContent=message;el.dataset.error=String(error);
+        if(!message){dismissNotification('export');return;}
+        notify('export',()=>message,error?'error':'success');
       }
       function options(kind) {
         return {kind,lang,age:referenceAge,sex:sexInput.value,region:regionInput.value,highlight:highlight.checked,summary:includeSummary.checked,
@@ -2068,16 +2155,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         copy.querySelector('#reference-age').setAttribute('value', String(referenceAge));
         copy.querySelector('#export-panel').hidden = true;
         copy.querySelector('#open-export').setAttribute('aria-expanded','false');
-        copy.querySelector('#export-status').hidden = true;
-        copy.querySelector('#export-status').textContent = '';
         copy.querySelector('#export-image').removeAttribute('disabled');
         copy.querySelector('#days').replaceChildren();
         copy.querySelector('#results').hidden = true;
         copy.querySelector('#day-detail').textContent = '';
-        copy.querySelector('#calendar-actions').hidden = true;
-        copy.querySelector('#error').textContent = '';
-        copy.querySelector('#error').hidden = true;
-        copy.querySelector('#storage-warning').hidden = true;
         copy.querySelector('#export-download').hidden = true;
         copy.querySelector('#export-download').removeAttribute('href');
         copy.querySelector('#export-download').removeAttribute('download');

@@ -12,12 +12,15 @@ const birth=ordinal(2000,2,29),today=ordinal(2026,12,9),end=ordinal(2080,2,29);
 const day=resolveJump('number','10000',birth,end).day;
 const event=calendarEvent(birth,day,today,end,'en');
 const parse=url=>Object.fromEntries(url.split('?')[1].split('&').map(pair=>pair.split('=').map(decodeURIComponent)));
-test('future milestone uses the exact one-based day number, excludes today and past',()=>{
+test('explicitly selected days use exact one-based numbering and allow today and past',()=>{
   assert.equal(event.number,10000);
   assert.equal(day,birth+9999);
   assert.equal(event.date,'2027-07-16');
   assert.equal(event.endDate,'2027-07-17');
-  for(const candidate of [today,today-1,end,null,NaN,day+.1])assert.equal(calendarEvent(birth,candidate,today,end,'en'),null);
+  assert.equal(calendarEvent(birth,today,today,end,'en').day,today);
+  assert.equal(calendarEvent(birth,today-1,today,end,'en').day,today-1);
+  assert.equal(calendarEvent(birth,birth,today,end,'en').number,1);
+  for(const candidate of [birth-1,end,null,NaN,day+.1])assert.equal(calendarEvent(birth,candidate,today,end,'en'),null);
   assert.equal(calendarEvent(null,day,today,end,'en'),null);
   assert.equal(calendarEvent(birth,day,today,day,'en'),null);
 });
@@ -103,9 +106,24 @@ test('preference is validated, optional, isolated from standalone and cleared by
   assert.equal(readCalendarPreference(null,site),null);
 });
 test('calendar actions use the selected day and are hidden from native print',()=>{
-  assert.match(html,/id="calendar-actions" class="calendar-actions" hidden/);
+  assert.match(html,/id="calendar-actions" class="calendar-actions">/);
+  assert.ok(html.indexOf('id="calendar-actions"')<html.indexOf('id="jump"'));
+  assert.match(html,/<p class="detail" id="day-detail" aria-live="polite"><\/p>/);
   assert.match(html,/id="calendar-dialog" class="no-print"/);
   assert.match(html,/function selectDay[\s\S]*?\$\('day-detail'\)\.textContent = describe\(day\);\s*syncCalendarEvent\(\)/);
-  assert.match(html,/currentEvent=calendarEvent\(birth,selected,today,end,lang\)/);
+  assert.match(html,/currentEvent=calendarEvent\(birth,explicitSelection\?selected:null,today,end,lang\)/);
+  assert.match(html,/selectDay\(preserve\?previousSelection:today,false,preserve\)/);
+  assert.match(html,/notifyText\('calendar-selection','calendarSelectDay'\)/);
   assert.match(html,/\.no-print, header, footer, \.intro, h1, \.detail \{ display: none/);
+});
+
+test('notifications are transient, localized and do not leave old inline status nodes',()=>{
+  for(const id of ['error','storage-warning','jump-error','calendar-status','export-status'])assert.ok(!html.includes('id="'+id+'"'));
+  assert.match(html,/const notifications=new Map\(\)/);
+  assert.match(html,/entry\.node\.remove\(\);notifications\.delete\(group\)/);
+  assert.match(html,/duration:kind==='error'\?10000:8000/);
+  assert.match(html,/if\(!entry\.hovered&&!entry\.focused\)entry\.timer=setTimeout/);
+  assert.match(html,/close\.addEventListener\('click',\(\)=>dismissNotification\(group,true\)\)/);
+  assert.match(html,/data-i18n="calendarEventHelp"/);
+  assert.match(html,/data-i18n="calendarHelp"/);
 });

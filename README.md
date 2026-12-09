@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.7.0-555555" alt="Version 2.7.0"></a>
+    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.7.1-555555" alt="Version 2.7.1"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007ec6" alt="MIT license"></a>
     <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/platform-browser-555555" alt="Browser"></a>
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -52,7 +52,7 @@ Your target age is a personal reference, not a prediction of lifespan.
 | --- | --- |
 | **Life statistics** | Days and years lived and remaining, reference percentage, and remaining winters in Russian. Years are displayed to one decimal place. |
 | **Calendar navigation** | Select any square, navigate with the keyboard, jump to today, or find a date or numbered day (birth date = day 1). |
-| **Calendar events** | Add any future day as a localized, all-day event in Google Calendar, Outlook, Microsoft 365, Apple Calendar or another calendar via `.ics`. Remember your preferred calendar. |
+| **Calendar events** | Add any explicitly selected day as a localized, all-day event in Google Calendar, Outlook, Microsoft 365, Apple Calendar or another calendar via `.ics`. Remember your preferred calendar. |
 | **Light and dark themes** | White and true-black themes, automatically matching your system until you manually switch. |
 | **Localization** | English and Russian, automatic browser-language detection, bundled SVG flag icons, localized dates, numbers and exports. The locale registry is designed for additional languages. |
 | **Population comparison** | Optional sex and region, with a sourced life-expectancy benchmark independent of your target. |
@@ -72,12 +72,12 @@ Your target age is a personal reference, not a prediction of lifespan.
 
 ## Add to calendar
 
-Select any future square, or use **Go to day** to find a milestone such as day 10,000. The selected-day panel offers **Add to calendar**.
+Select any square (past, today or future), use the arrow keys, or use **Go to day** to find a milestone such as day 10,000. **Go to today** explicitly selects today. The **Add to calendar** action is always available in the sticky calendar toolbar, alongside the other actions. The automatically displayed current day is not an explicit selection: if no day has been chosen, a short notification explains how to select one instead of silently creating an event.
 
 - Google Calendar, Outlook.com and Microsoft 365 open a prefilled event editor in a new tab; choose your calendar/account and save the event there.
 - Apple Calendar and other calendar apps can import the downloaded `.ics` file (iCalendar / RFC 5545). On browsers supporting file sharing, **Share calendar file** also opens the device's share sheet.
 - Events are single-day, all-day and non-recurring. The title and description use the current app language and selected day number.
-- Your choice is remembered locally. The arrow beside the action lets you select another calendar or choose every time.
+- Your choice is remembered locally. The arrow beside the action lets you select another calendar or choose every time. The bottom date line stays compact and contains only the selected-day details.
 
 No calendar API, account access or server integration is used. Importing an `.ics` file works without internet access; web calendar editors require connectivity and may require signing in. The browser cannot reliably detect your default calendar app. External editors and file associations vary by device; use the universal `.ics` option if a direct link is unavailable.
 
@@ -133,7 +133,7 @@ The combined Russia & CIS and US & EU benchmarks are unweighted arithmetic means
 
 All calculations and file generation happen on your device. No account, analytics, location lookup or server-side processing is required. When you explicitly open a web calendar or share an event file, its date, day number, title and description are provided to the selected service/app. The birth date is not sent as a separate field, although it can be inferred from the day number and event date.
 
-Birth date, target age, sex, region, language, theme, preferred calendar and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. If the browser blocks storage writes, a warning is shown. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
+Birth date, target age, sex, region, language, theme, preferred calendar and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. If the browser blocks storage writes, a transient notification is shown. Validation errors, calendar feedback and export results use the same accessible, localized notifications. Notifications can be dismissed manually, expire after 8 seconds (10 for errors), and stay open while hovered or keyboard-focused. Data previews and the export download link remain available as controls, not status messages. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
 
 Standalone HTML exports contain their own calendar data and use separate language, theme and preferred-calendar storage keys. Resetting an exported file does not erase the website's calendar profile. Share them only if you intend to share that information.
 
