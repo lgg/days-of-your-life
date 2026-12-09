@@ -187,7 +187,7 @@
           "switchDark": "Switch to dark theme",
           "switchLanguage": "Switch language to {language}",
           "reset": "Reset saved settings",
-          "resetConfirm": "Clear this app's saved birth date, settings, language and theme?",
+          "resetConfirm": "Clear this app's saved birth date, settings, preferred calendar, language and theme?",
           "resetFileConfirm": "Clear saved preferences? This offline file will reopen with its embedded calendar.",
           "resetFailed": "Could not clear browser storage. Clear the site's data in your browser settings.",
           "help": "About settings and statistics",
@@ -207,7 +207,26 @@
           "jumpNumberRange": "Day number must be between 1 and {count}.",
           "jumpMissing": "Generate a calendar first.",
           "jumpEmpty": "Enter a day number or choose a date.",
-          "jumpPreview": "Day {number} · {date}"
+          "jumpPreview": "Day {number} · {date}",
+          "addCalendar": "Add to calendar",
+          "addToProvider": "Add to {provider}",
+          "changeCalendar": "Choose another calendar",
+          "calendarChooser": "Add to calendar",
+          "calendarPreview": "{title} · {date} · All day",
+          "calendarHelp": "Choose a calendar to open an event draft, or download an .ics file and import it. Nothing is saved automatically.",
+          "calendarPrivacy": "The selected date, day number and event text are sent only when you open a calendar service or share the file.",
+          "calendarGoogle": "Google Calendar",
+          "calendarApple": "Apple Calendar (.ics)",
+          "calendarOutlook": "Outlook.com",
+          "calendarMicrosoft": "Microsoft 365",
+          "calendarOther": "Other calendar (.ics)",
+          "calendarShare": "Share calendar file",
+          "calendarAsk": "Choose every time",
+          "calendarPreferred": "Preferred calendar: {provider}",
+          "calendarNoPreference": "No preferred calendar",
+          "calendarShareFailed": "Could not share the file. Download the .ics file instead.",
+          "calendarEventTitle": "Day {number} of my life",
+          "calendarEventDescription": "Day {number} of my life — a personal milestone.\nCreated with Days of Your Life."
         }
       },
       "ru": {
@@ -334,7 +353,7 @@
           "switchDark": "Переключить на тёмную тему",
           "switchLanguage": "Переключить язык на {language}",
           "reset": "Сбросить сохранённые настройки",
-          "resetConfirm": "Удалить сохранённую дату рождения, настройки, язык и тему?",
+          "resetConfirm": "Удалить сохранённую дату рождения, настройки, выбранный календарь, язык и тему?",
           "resetFileConfirm": "Удалить сохранённые настройки? Автономный файл снова откроется со встроенным календарём.",
           "resetFailed": "Не удалось очистить хранилище. Очисти данные сайта в настройках браузера.",
           "help": "О настройках и статистике",
@@ -354,7 +373,26 @@
           "jumpNumberRange": "Номер дня должен быть от 1 до {count}.",
           "jumpMissing": "Сначала создай календарь.",
           "jumpEmpty": "Введи номер дня или выбери дату.",
-          "jumpPreview": "День {number} · {date}"
+          "jumpPreview": "День {number} · {date}",
+          "addCalendar": "В календарь",
+          "addToProvider": "В {provider}",
+          "changeCalendar": "Выбрать другой календарь",
+          "calendarChooser": "Добавить в календарь",
+          "calendarPreview": "{title} · {date} · Весь день",
+          "calendarHelp": "Выбери календарь, чтобы открыть черновик события, или скачай файл .ics и импортируй его. Событие не сохраняется автоматически.",
+          "calendarPrivacy": "Дата, номер дня и текст события передаются только при открытии календарного сервиса или отправке файла.",
+          "calendarGoogle": "Google Calendar",
+          "calendarApple": "Apple Calendar (.ics)",
+          "calendarOutlook": "Outlook.com",
+          "calendarMicrosoft": "Microsoft 365",
+          "calendarOther": "Другой календарь (.ics)",
+          "calendarShare": "Поделиться файлом календаря",
+          "calendarAsk": "Выбирать каждый раз",
+          "calendarPreferred": "Выбранный календарь: {provider}",
+          "calendarNoPreference": "Календарь не выбран",
+          "calendarShareFailed": "Не удалось поделиться файлом. Скачай файл .ics.",
+          "calendarEventTitle": "{number}-й день моей жизни",
+          "calendarEventDescription": "{number}-й день моей жизни — личная памятная дата.\nСоздано в «Дни твоей жизни»."
         }
       }
     };
@@ -584,7 +622,18 @@
     .outside { visibility: hidden; }
     .day:not(.outside) { cursor: pointer; }
     .day:not(.outside):hover, .day.selected { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
-    .detail { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; min-height: 44px; font-size: 13px; }
+    .detail { position: sticky; bottom: 0; z-index: 2; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; min-height: 44px; font-size: 13px; }
+    #day-detail { overflow-wrap: anywhere; }
+    .calendar-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }
+    .calendar-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; max-width: 100%; padding: 6px 10px; font: inherit; font-weight: 550; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; text-decoration: none; overflow-wrap: anywhere; }
+    .calendar-action:hover { border-color: var(--muted); }
+    .calendar-action svg { width: 17px; height: 17px; flex: none; }
+    .calendar-choices { display: grid; gap: 8px; margin-block: 14px; }
+    .calendar-choices .calendar-action { justify-content: space-between; min-height: 44px; }
+    .calendar-choices .calendar-action[aria-current="true"] { border-color: var(--muted); }
+    #calendar-preview, #calendar-status { overflow-wrap: anywhere; }
+    #calendar-status { color: var(--accent); }
+    #calendar-dialog .note + .note { margin-top: 8px; }
     footer { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 16px; color: var(--muted); font-size: 13px; justify-content: center; }
     a { color: inherit; text-underline-offset: 3px; }
     a:hover { color: var(--fg); }
@@ -671,7 +720,7 @@
     </header>
     <h1 data-i18n="title">One square. One day.</h1>
     <p class="intro" data-i18n="intro">See the days you have lived and the days ahead, on a single calendar.</p>
-    <form id="birth-form" class="no-print" novalidate>
+    <form id="birth-form" class="no-print" autocomplete="off" novalidate>
       <div class="fields">
         <label class="field"><span data-i18n="day">Day</span><input id="birth-day" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" data-i18n-placeholder="datePlaceholderDay" required></label>
         <label class="field"><span data-i18n="month">Month</span><input id="birth-month" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="MM" data-i18n-placeholder="datePlaceholderMonth" required></label>
@@ -719,7 +768,7 @@
     <dialog id="jump-dialog" class="no-print" aria-labelledby="jump-title">
       <div class="dialog-header"><h2 id="jump-title" data-i18n="goDay">Go to day</h2><button type="button" class="dialog-close" id="jump-close" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <p class="note" id="jump-range"></p>
-      <form id="jump-form" novalidate>
+      <form id="jump-form" autocomplete="off" novalidate>
         <div class="jump-fields">
           <label id="jump-number-field" class="field"><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" placeholder="7777" aria-describedby="jump-range jump-error jump-preview" autofocus></label>
           <label id="jump-date-field" class="field"><span data-i18n="goDate">By date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-error jump-preview"></label>
@@ -731,6 +780,23 @@
           <button type="submit" class="primary" data-i18n="go">Go</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="calendar-dialog" class="no-print" aria-labelledby="calendar-title-dialog" aria-describedby="calendar-preview calendar-help-event">
+      <div class="dialog-header"><h2 id="calendar-title-dialog" data-i18n="calendarChooser">Add to calendar</h2><button type="button" class="dialog-close" id="calendar-close" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <p id="calendar-preview"></p>
+      <p class="note" id="calendar-help-event" data-i18n="calendarHelp">Choose a calendar to open an event draft, or download an .ics file and import it. Nothing is saved automatically.</p>
+      <div class="calendar-choices">
+        <a class="calendar-action" data-calendar-provider="google" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span data-i18n="calendarGoogle">Google Calendar</span><span aria-hidden="true">↗</span></a>
+        <a class="calendar-action" data-calendar-provider="apple"><span data-i18n="calendarApple">Apple Calendar (.ics)</span><span aria-hidden="true">↓</span></a>
+        <a class="calendar-action" data-calendar-provider="outlook" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span data-i18n="calendarOutlook">Outlook.com</span><span aria-hidden="true">↗</span></a>
+        <a class="calendar-action" data-calendar-provider="microsoft" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span data-i18n="calendarMicrosoft">Microsoft 365</span><span aria-hidden="true">↗</span></a>
+        <a class="calendar-action" data-calendar-provider="ics"><span data-i18n="calendarOther">Other calendar (.ics)</span><span aria-hidden="true">↓</span></a>
+        <button type="button" class="calendar-action" id="calendar-share" hidden data-i18n="calendarShare">Share calendar file</button>
+      </div>
+      <p class="note" id="calendar-preference" aria-live="polite"></p>
+      <button type="button" id="calendar-ask" data-i18n="calendarAsk">Choose every time</button>
+      <p class="note" id="calendar-status" role="status" hidden></p>
+      <p class="note" data-i18n="calendarPrivacy">The selected date, day number and event text are sent only when you open a calendar service or share the file.</p>
     </dialog>
     <noscript><p data-i18n="noscript">JavaScript is required to generate the calendar.</p></noscript>
     <section id="results" class="results" hidden aria-labelledby="calendar-title">
@@ -755,8 +821,8 @@
       <section id="export-panel" class="export-panel no-print" hidden aria-label="Export" data-i18n-aria="export">
         <p class="note" data-i18n="exportIntro">Export the full calendar. All files are generated on your device.</p>
         <div class="export-options">
-          <label class="export-check"><input type="checkbox" id="export-today"><span data-i18n="highlight">Highlight today</span></label>
-          <label class="export-check"><input type="checkbox" id="export-summary" checked><span data-i18n="includeStats">Include statistics</span></label>
+          <label class="export-check"><input type="checkbox" autocomplete="off" id="export-today"><span data-i18n="highlight">Highlight today</span></label>
+          <label class="export-check"><input type="checkbox" autocomplete="off" id="export-summary" checked><span data-i18n="includeStats">Include statistics</span></label>
         </div>
         <p class="note" data-i18n="exportHelp">When highlighting is off, today is an empty square, ready to be marked by hand. Single-page PDF fits the full calendar; use multiple pages for larger squares.</p>
         <div class="export-group">
@@ -789,7 +855,14 @@
       </div>
       <p class="note print-reference" id="reference-note">The calendar uses an 80-year reference, not a prediction of lifespan.</p>
       <div id="days" class="calendar" tabindex="0" role="group" aria-label="Daily life calendar" data-i18n-aria="calendarAria" aria-describedby="calendar-help day-detail"></div>
-      <p class="detail" id="day-detail" aria-live="polite"></p>
+      <div class="detail">
+        <p id="day-detail" aria-live="polite"></p>
+        <div id="calendar-actions" class="calendar-actions" hidden>
+          <button type="button" class="calendar-action" id="calendar-add" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span data-i18n="addCalendar">Add to calendar</span></button>
+          <a class="calendar-action" id="calendar-quick" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="calendar-quick-label"></span></a>
+          <button type="button" class="calendar-action" id="calendar-change" data-i18n-title="changeCalendar" data-i18n-aria="changeCalendar" title="Choose another calendar" aria-label="Choose another calendar" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
+      </div>
     </section>
     <footer>
       <a href="https://github.com/lgg/days-of-your-life" data-i18n="source">Source on GitHub</a>
@@ -1287,6 +1360,69 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
     }
   </script>
+  <script id="event-core">
+    'use strict';
+    const CALENDAR_PROVIDERS = {google:'calendarGoogle',apple:'calendarApple',outlook:'calendarOutlook',microsoft:'calendarMicrosoft',ics:'calendarOther'};
+    function normalizeCalendarProvider(value) {
+      return typeof value==='string'&&Object.prototype.hasOwnProperty.call(CALENDAR_PROVIDERS,value)?value:null;
+    }
+    function readCalendarPreference(storage,key) {
+      try {return normalizeCalendarProvider(storage.getItem(key));} catch (_) {return null;}
+    }
+    function writeCalendarPreference(storage,key,value) {
+      try {
+        const provider=normalizeCalendarProvider(value);
+        if(provider)storage.setItem(key,provider);
+        else storage.removeItem(key);
+        return true;
+      } catch (_) {return false;}
+    }
+    function calendarEvent(birth,day,today,end,lang) {
+      if(![birth,day,today,end].every(Number.isSafeInteger)||birth>today||day<=today||day<birth||day>=end)return null;
+      const number=day-birth+1, date=iso(day), endDate=iso(day+1);
+      const params={number:fmt(lang,number)};
+      return {day,number,date,endDate,title:tr(lang,'calendarEventTitle',params),
+        description:tr(lang,'calendarEventDescription',params),filename:'days-of-your-life-day-'+number+'.ics'};
+    }
+    function calendarUrl(provider,event) {
+      if(!event)return null;
+      const {date,endDate,title,description}=event;
+      const query=values=>Object.entries(values).map(([key,value])=>encodeURIComponent(key)+'='+encodeURIComponent(value)).join('&');
+      if(provider==='google')return 'https://calendar.google.com/calendar/render?'+query({
+        action:'TEMPLATE',text:title,dates:date.replace(/-/g,'')+'/'+endDate.replace(/-/g,''),details:description});
+      if(provider==='outlook'||provider==='microsoft') {
+        const host=provider==='outlook'?'outlook.live.com':'outlook.office.com';
+        return 'https://'+host+'/calendar/0/deeplink/compose?'+query({
+          path:'/calendar/action/compose',rru:'addevent',subject:title,body:description,startdt:date,enddt:endDate,allday:'true'});
+      }
+      return null;
+    }
+    function escapeIcsText(value) {
+      return String(value).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,char=>'\\'+char);
+    }
+    function foldIcsLine(line) {
+      // RFC 5545 folds at 75 UTF-8 octets, including the continuation space.
+      let result='',length=0;
+      for(const char of line) {
+        const code=char.codePointAt(0), bytes=code<128?1:code<2048?2:code<65536?3:4;
+        if(length+bytes>75){result+='\r\n ';length=1;}
+        result+=char;length+=bytes;
+      }
+      return result;
+    }
+    function renderCalendarIcs(event,now=new Date()) {
+      if(!event)throw new TypeError('Calendar event required');
+      const compact=date=>date.replace(/-/g,'');
+      const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+      return [
+        'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Days of Your Life//Calendar Event//EN','CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT','UID:day-'+event.number+'-'+compact(event.date)+'@days-of-your-life',
+        'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(event.date),'DTEND;VALUE=DATE:'+compact(event.endDate),
+        'SUMMARY:'+escapeIcsText(event.title),'DESCRIPTION:'+escapeIcsText(event.description),
+        'TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR'
+      ].map(foldIcsLine).join('\r\n')+'\r\n';
+    }
+  </script>
   <script id="profile-core">
     const PROFILE_KEY = 'days-of-your-life.calendar';
     const EXPORT_DEFAULTS = {paper:'A4',orientation:'portrait',layout:'single',format:'png',theme:'current',summary:true};
@@ -1322,8 +1458,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       return {day};
     }
+    function calendarPreferenceKey(standalone) {
+      return 'days-of-your-life.'+(standalone?'standalone.':'')+'event-calendar';
+    }
     function appPreferenceKeys(standalone,themeKey,languageKey) {
-      return standalone?[themeKey,languageKey]:[PROFILE_KEY,themeKey,languageKey];
+      const eventKey=calendarPreferenceKey(standalone);
+      return standalone?[themeKey,languageKey,eventKey]:[PROFILE_KEY,themeKey,languageKey,eventKey];
     }
     function clearAppPreferences(storage,keys) {
       try {for(const key of keys)storage.removeItem(key);return true;}
@@ -1368,6 +1508,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const standalone=Boolean(root.dataset.birth);
       let profileStorage=null;
       try {profileStorage=window.localStorage;} catch (_) {}
+      const eventPreferenceKey=calendarPreferenceKey(standalone);
+      let preferredCalendar=readCalendarPreference(profileStorage,eventPreferenceKey);
+      let currentEvent=null, eventFileUrl=null, eventFile=null;
       let savedProfile=standalone?normalizeProfile({birth:root.dataset.birth,age:root.dataset.referenceAge,
         sex:root.dataset.benchmarkSex,region:root.dataset.benchmarkRegion},today):readProfile(profileStorage,today);
       function persistProfile() {
@@ -1493,6 +1636,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         selected = day;
         cell.classList.add('selected');
         $('day-detail').textContent = describe(day);
+        syncCalendarEvent();
         if (scroll) cell.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       function render(keepSelection=false) {
@@ -1551,6 +1695,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           $('results').hidden = true;
           root.removeAttribute('data-has-calendar');
           if($('jump-dialog').open)$('jump-dialog').close();
+          syncCalendarEvent();
           $('show').textContent = t('show');
           showError('futureBirth');
         }
@@ -1686,6 +1831,112 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         days.focus({preventScroll:true});
         selectDay(result.day,true);
       });
+      const calendarDialog=$('calendar-dialog'),calendarAdd=$('calendar-add'),calendarQuick=$('calendar-quick'),
+        calendarChange=$('calendar-change'),calendarChoices=Array.from(calendarDialog.querySelectorAll('[data-calendar-provider]'));
+      function releaseEventFile() {
+        if(eventFileUrl!==null)URL.revokeObjectURL(eventFileUrl);
+        eventFileUrl=null;eventFile=null;
+      }
+      function configureCalendarLink(link,provider) {
+        link.removeAttribute('href');link.removeAttribute('download');link.removeAttribute('target');
+        link.removeAttribute('rel');link.removeAttribute('referrerpolicy');
+        if(!currentEvent||!provider)return;
+        const url=calendarUrl(provider,currentEvent);
+        if(url) {
+          link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';
+        } else {
+          link.href=eventFileUrl;link.download=currentEvent.filename;
+        }
+      }
+      function renderCalendarActions() {
+        $('calendar-actions').hidden=!currentEvent;
+        calendarAdd.hidden=Boolean(preferredCalendar);
+        calendarQuick.hidden=!preferredCalendar;
+        calendarChange.hidden=!preferredCalendar;
+        const providerLabel=preferredCalendar?t(CALENDAR_PROVIDERS[preferredCalendar]):'';
+        $('calendar-quick-label').textContent=preferredCalendar?t('addToProvider',{provider:providerLabel}):'';
+        configureCalendarLink(calendarQuick,preferredCalendar);
+        for(const link of calendarChoices) {
+          const provider=link.dataset.calendarProvider;
+          configureCalendarLink(link,provider);
+          if(provider===preferredCalendar)link.setAttribute('aria-current','true');
+          else link.removeAttribute('aria-current');
+        }
+        $('calendar-preference').textContent=preferredCalendar?t('calendarPreferred',{provider:providerLabel}):t('calendarNoPreference');
+        $('calendar-ask').hidden=!preferredCalendar;
+        $('calendar-preview').textContent=currentEvent?t('calendarPreview',{title:currentEvent.title,date:localizedDate(lang,currentEvent.day,true)}):'';
+        let shareable=false;
+        try {
+          shareable=Boolean(eventFile&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[eventFile]}));
+        } catch (_) {}
+        $('calendar-share').hidden=!shareable;
+      }
+      function syncCalendarEvent() {
+        releaseEventFile();
+        currentEvent=calendarEvent(birth,selected,today,end,lang);
+        $('calendar-status').hidden=true;
+        if(currentEvent) {
+          const contents=renderCalendarIcs(currentEvent);
+          const blob=new Blob([contents],{type:'text/calendar;charset=utf-8'});
+          eventFileUrl=URL.createObjectURL(blob);
+          if(typeof File==='function')eventFile=new File([blob],currentEvent.filename,{type:'text/calendar'});
+        } else if(calendarDialog.open)calendarDialog.close();
+        renderCalendarActions();
+      }
+      function rememberCalendar(provider) {
+        preferredCalendar=normalizeCalendarProvider(provider);
+        if(!writeCalendarPreference(profileStorage,eventPreferenceKey,preferredCalendar))showStorageWarning();
+        renderCalendarActions();
+      }
+      function validCalendarSelection(event) {
+        refresh();
+        if(currentEvent)return true;
+        if(event)event.preventDefault();
+        return false;
+      }
+      function openCalendarChooser() {
+        if(!validCalendarSelection())return;
+        $('calendar-status').hidden=true;
+        renderCalendarActions();
+        if(!calendarDialog.open)calendarDialog.showModal();
+      }
+      calendarAdd.addEventListener('click',openCalendarChooser);
+      calendarChange.addEventListener('click',openCalendarChooser);
+      bindDialogClose(calendarDialog,$('calendar-close'));
+      // Focus a visible action when a first selection replaces the chooser button.
+      calendarDialog.addEventListener('close',()=>{
+        if(currentEvent)(preferredCalendar?calendarQuick:calendarAdd).focus({preventScroll:true});
+      });
+      for(const link of calendarChoices)link.addEventListener('click',event=>{
+        if(!validCalendarSelection(event))return;
+        rememberCalendar(link.dataset.calendarProvider);
+      });
+      calendarQuick.addEventListener('click',validCalendarSelection);
+      $('calendar-ask').addEventListener('click',()=>{
+        rememberCalendar(null);
+        calendarChoices[0].focus({preventScroll:true});
+      });
+      $('calendar-share').addEventListener('click',async()=>{
+        if(!validCalendarSelection()||!eventFile)return;
+        const sharedFile=eventFile;
+        $('calendar-status').hidden=true;
+        try {await navigator.share({files:[sharedFile],title:currentEvent.title});}
+        catch(error) {
+          if(error.name!=='AbortError'&&eventFile===sharedFile){
+            $('calendar-status').textContent=t('calendarShareFailed');
+            $('calendar-status').hidden=false;
+          }
+        }
+      });
+      window.addEventListener('storage',event=>{
+        if(event.key===eventPreferenceKey||event.key===null){
+          preferredCalendar=readCalendarPreference(profileStorage,eventPreferenceKey);
+          renderCalendarActions();
+        }
+      });
+      window.addEventListener('pagehide',event=>{
+        if(!event.persisted)releaseEventFile();
+      });
       const helpDialog=$('help-dialog');
       bindDialogClose(helpDialog,$('help-close'));
       $('open-help').addEventListener('click',()=>helpDialog.showModal());
@@ -1694,8 +1945,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!clearAppPreferences(profileStorage,appPreferenceKeys(standalone,THEME_KEY,LANG_KEY))){
           showError('resetFailed');return;
         }
-        // Reload from defaults and the actual OS/browser preferences. Do not
-        // clear unrelated apps on the shared github.io origin.
+        // Firefox can restore form values on reload independently of localStorage.
+        // Reset the live forms before navigating so cleared dates cannot reappear.
+        $('birth-form').reset();
+        $('jump-form').reset();
         window.location.reload();
       });
       const panel=$('export-panel'), highlight=$('export-today'), includeSummary=$('export-summary');
@@ -1821,6 +2074,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         copy.querySelector('#days').replaceChildren();
         copy.querySelector('#results').hidden = true;
         copy.querySelector('#day-detail').textContent = '';
+        copy.querySelector('#calendar-actions').hidden = true;
         copy.querySelector('#error').textContent = '';
         copy.querySelector('#error').hidden = true;
         copy.querySelector('#storage-warning').hidden = true;

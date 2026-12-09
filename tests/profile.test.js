@@ -46,7 +46,7 @@ test('standalone files keep their embedded birth date and never overwrite site p
 });
 
 test('standalone reset cannot clear website profile or preferences',()=>{
-  const keys=['days-of-your-life.theme','days-of-your-life.language','days-of-your-life.standalone.theme','days-of-your-life.standalone.language',KEY];
+  const keys=['days-of-your-life.theme','days-of-your-life.language','days-of-your-life.standalone.theme','days-of-your-life.standalone.language',KEY,'days-of-your-life.event-calendar','days-of-your-life.standalone.event-calendar'];
   const values=new Map(keys.map(key=>[key,'saved']));
   assert.equal(clearAppPreferences({removeItem:key=>values.delete(key)},appPreferenceKeys(true,keys[2],keys[3])),true);
   assert.equal(values.has(KEY),true);
@@ -54,5 +54,7 @@ test('standalone reset cannot clear website profile or preferences',()=>{
   assert.equal(values.has(keys[1]),true);
   assert.equal(values.has(keys[2]),false);
   assert.equal(values.has(keys[3]),false);
-  assert.deepEqual(Array.from(appPreferenceKeys(false,keys[0],keys[1])),[KEY,keys[0],keys[1]]);
+  assert.equal(values.has(keys[5]),true);
+  assert.equal(values.has(keys[6]),false);
+  assert.deepEqual(Array.from(appPreferenceKeys(false,keys[0],keys[1])),[KEY,keys[0],keys[1],'days-of-your-life.event-calendar']);
 });
