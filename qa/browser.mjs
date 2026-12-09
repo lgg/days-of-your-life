@@ -46,11 +46,13 @@ try {
       }
       assert.equal(await preference(),null);
       await page.emulateMedia({colorScheme:'light'});
+      await page.waitForFunction(()=>document.getElementById('theme-toggle').dataset.target==='dark');
       assert.equal(await bg(),'rgb(255, 255, 255)');
       assert.equal(await toggle.getAttribute('data-target'),'dark');
       await page.reload();
       assert.equal(await preference(),null);
       await page.emulateMedia({colorScheme:'dark'});
+      await page.waitForFunction(()=>document.getElementById('theme-toggle').dataset.target==='light');
       assert.equal(await bg(),'rgb(0, 0, 0)');
       await toggle.click();
       assert.equal(await preference(),'light');

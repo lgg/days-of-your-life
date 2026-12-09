@@ -18,6 +18,4 @@ jobs:
           persist-credentials: false
       - run: npm test
       - run: npm install --no-save --package-lock=false playwright@1.65.2
-      - run: npm run test:browser
-        env:
-          HOME: /root
+      - run: HOME=/root npm run test:browser
