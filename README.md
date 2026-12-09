@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.4-555555" alt="Version 2.6.4"></a>
+    <a href="package.json"><img src="https://img.shields.io/badge/version-v2.6.5-555555" alt="Version 2.6.5"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007ec6" alt="MIT license"></a>
     <a href="https://lgg.github.io/days-of-your-life/"><img src="https://img.shields.io/badge/platform-browser-555555" alt="Browser"></a>
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -87,7 +87,7 @@ All static exports include the complete calendar, not just the visible area. Sta
 <details>
 <summary>Export details</summary>
 
-Non-Latin PDF labels use high-resolution text masks; the day squares remain vector graphics. For exceptionally large images, choose SVG. If an automatic download is blocked, use the displayed download link. Changing export settings clears the previous download to prevent accidental reuse.
+PDF labels use selectable text, with an embedded Unicode font for Cyrillic; day squares remain vector graphics. For exceptionally large images, choose SVG. If an automatic download is blocked, use the displayed download link. Changing export settings clears the previous download to prevent accidental reuse.
 
 </details>
 
@@ -120,9 +120,9 @@ The combined Russia & CIS and US & EU benchmarks are unweighted arithmetic means
 
 All calculations and file generation happen on your device. No account, analytics, location lookup or server-side processing is required.
 
-Birth date, target age, sex, region, language, theme and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
+Birth date, target age, sex, region, language, theme and export preferences are saved in local browser storage. Invalid edits do not replace the last valid calendar. If the browser blocks storage writes, a warning is shown. The reset icon clears this application's saved preferences without affecting other applications on the same origin. Highlight today always starts unchecked.
 
-Standalone HTML exports contain their own calendar data and do not overwrite the website's saved calendar profile. Share them only if you intend to share that information.
+Standalone HTML exports contain their own calendar data and use a separate language/theme preference namespace. Resetting an exported file does not erase the website's calendar profile. Share them only if you intend to share that information.
 
 ## Run locally
 
@@ -135,7 +135,7 @@ Open [`index.html`](index.html) in your browser. No installation, server or buil
 
 ## Development
 
-The application is plain HTML, CSS and JavaScript. Translations are centralized in the locale registry in `index.html`. With more than two registered languages, the flag toggle becomes a language menu. The `master` and `gh-pages` branches are kept synchronized.
+The application is plain HTML, CSS and JavaScript. Translations are centralized in the locale registry in `index.html`. With more than two registered languages, the flag toggle becomes a language menu. The static site can be published directly from the root of `master` using GitHub Pages; no build or separate publishing branch is required.
 
 **Unit and regression tests** (Node.js 18+):
 
@@ -162,6 +162,6 @@ See [completed roadmap #1](https://github.com/lgg/days-of-your-life/issues/1) fo
 
 Created by [lgg](https://github.com/lgg). Based on the original idea by [dexif/YourLife](https://github.com/dexif/YourLife) and inspired by [36 by Vadim Makishvili](https://www.youtube.com/watch?v=xPPCzryZK44).
 
-Thanks to [rndme/download](https://github.com/rndme/download), used by the original version.
+Thanks to [rndme/download](https://github.com/rndme/download), used by the original version. Unicode PDF text uses [Roboto Regular](https://github.com/googlefonts/roboto-classic), licensed under the SIL Open Font License 1.1 (included in the standalone HTML source).
 
 Released under the [MIT License](LICENSE).

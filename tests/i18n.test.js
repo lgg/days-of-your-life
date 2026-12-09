@@ -61,20 +61,22 @@ test('localized export scenes show years in both languages and winters only in R
     assert.ok(!without.texts.some(t=>t.value.includes(tr(lang,'yearsLived'))));
   }
 });
-test('Russian PDF uses Unicode ActualText and masks while retaining vector day squares',()=>{
+test('Russian PDF embeds Unicode font and selectable text while retaining vector day squares',()=>{
   const birth=ordinal(2000,2,29),today=ordinal(2026,12,1);
-  const fakeCanvas=()=>({width:0,height:0,getContext(){
-    return {measureText:value=>({width:value.length*25,actualBoundingBoxAscent:40,actualBoundingBoxDescent:10}),
-      fillText(){},getImageData:(x,y,w,h)=>({data:new Uint8Array(w*h*4).fill(255)})};
-  }});
   const pages=exportScene(birth,today,{lang:'ru',kind:'pdf'}).pages;
-  const pdf=renderPdf(pages,fakeCanvas);
-  assert.match(pdf,/\/ActualText <FEFF[0-9a-f]+>/);
-  assert.match(pdf,/\/IM true \/BPC 1/);
-  assert.match(pdf,/\d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? re/);
+  const pdf=renderPdf(pages);
+  assert.match(pdf,/\/FontFile2 \d+ 0 R/);
+  assert.match(pdf,/\/ToUnicode \d+ 0 R/);
+  assert.match(pdf,/\/CIDToGIDMap \d+ 0 R/);
+  assert.match(pdf,/<[0-9a-f]{4}> <0414>/);
+  assert.match(pdf,/BT \/F2 /);
+  assert.ok(!pdf.includes('/IM true'));
   assert.ok(!pdf.includes('(????'));
   const offset=Number(/startxref\n(\d+)/.exec(pdf)[1]);
   assert.equal(pdf.slice(offset,offset+4),'xref');
+  const rows=pdf.slice(offset).split('\n'),count=Number(rows[1].split(' ')[1]);
+  for(let i=1;i<count;i++)assert.ok(pdf.slice(Number(rows[i+2].slice(0,10))).startsWith(i+' 0 obj\n'));
+  for(const match of pdf.matchAll(/\/Length (\d+)[^\n]*>>\nstream\n([\s\S]*?)endstream/g))assert.equal(match[2].length,Number(match[1]));
 });
 
 test('two-language toggle targets the other language; three languages use a menu',()=>{

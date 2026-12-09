@@ -6,7 +6,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'
 const source=id=>html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'))[1];
 const context=vm.createContext({});
 vm.runInContext(source('i18n-core')+source('calendar-core')+source('profile-core'),context);
-const {ordinal,normalizeProfile,normalizeExportPreferences,parseSavedBirth,readProfile,writeProfile}=context;
+const {ordinal,normalizeProfile,normalizeExportPreferences,parseSavedBirth,readProfile,writeProfile,appPreferenceKeys,clearAppPreferences}=context;
 const today=ordinal(2026,12,1),KEY='days-of-your-life.calendar';
 function storage(initial=null){
   const values=new Map(initial===null?[]:[[KEY,initial]]);
@@ -43,4 +43,16 @@ test('standalone files keep their embedded birth date and never overwrite site p
   assert.match(html,/const standalone=Boolean\(root\.dataset\.birth\)/);
   assert.match(html,/if\(standalone\)return;/);
   assert.match(html,/highlight\.checked=false/);
+});
+
+test('standalone reset cannot clear website profile or preferences',()=>{
+  const keys=['days-of-your-life.theme','days-of-your-life.language','days-of-your-life.standalone.theme','days-of-your-life.standalone.language',KEY];
+  const values=new Map(keys.map(key=>[key,'saved']));
+  assert.equal(clearAppPreferences({removeItem:key=>values.delete(key)},appPreferenceKeys(true,keys[2],keys[3])),true);
+  assert.equal(values.has(KEY),true);
+  assert.equal(values.has(keys[0]),true);
+  assert.equal(values.has(keys[1]),true);
+  assert.equal(values.has(keys[2]),false);
+  assert.equal(values.has(keys[3]),false);
+  assert.deepEqual(Array.from(appPreferenceKeys(false,keys[0],keys[1])),[KEY,keys[0],keys[1]]);
 });

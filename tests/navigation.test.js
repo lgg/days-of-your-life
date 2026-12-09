@@ -33,7 +33,7 @@ test('dialogs, compact form and reset control are wired in the HTML',()=>{
   assert.match(html,/id="reset-settings"/);
   const fields=html.slice(html.indexOf('<div class="fields">'),html.indexOf('<p id="error"'));
   for(const id of ['birth-day','birth-month','birth-year','reference-age','benchmark-sex','benchmark-region','show'])assert.ok(fields.includes('id="'+id+'"'));
-  assert.ok(html.includes('clearAppPreferences(profileStorage,[PROFILE_KEY,THEME_KEY,LANG_KEY])'));
+  assert.ok(html.includes('clearAppPreferences(profileStorage,appPreferenceKeys(standalone,THEME_KEY,LANG_KEY))'));
 });
 
 test('last edited populated field wins without a mode selector',()=>{
