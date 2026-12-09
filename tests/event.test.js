@@ -127,3 +127,9 @@ test('notifications are transient, localized and do not leave old inline status 
   assert.match(html,/data-i18n="calendarEventHelp"/);
   assert.match(html,/data-i18n="calendarHelp"/);
 });
+
+test('notification text does not intercept pointer events and listeners are removed on dismiss',()=>{
+  assert.match(html,/\.notification \{[^}]*pointer-events: none/);
+  assert.match(html,/\.notification-close \{[^}]*pointer-events: auto/);
+  assert.match(html,/document\.removeEventListener\('pointermove',entry\.onPointerMove,true\)/);
+});

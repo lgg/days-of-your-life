@@ -359,6 +359,8 @@ try {
       await blocked.goto(url);
       await blocked.locator('#theme-toggle').click();
       assert.equal(await blocked.locator('[data-notification="storage"] .notification-message').isVisible(),true);
+      assert.equal(await blocked.locator('[data-notification="storage"]').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+      assert.equal(await blocked.locator('[data-notification="storage"] .notification-close').evaluate(el=>getComputedStyle(el).pointerEvents),'auto');
       await blocked.locator('#language-toggle').click();
       assert.match(await blocked.locator('[data-notification="storage"] .notification-message').textContent(),/Браузер/);
       await blocked.locator('#reference-age').fill('81');

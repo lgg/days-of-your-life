@@ -640,17 +640,17 @@
     .calendar-choices .calendar-action { justify-content: space-between; min-height: 44px; }
     .calendar-choices .calendar-action[aria-current="true"] { border-color: var(--muted); }
     #calendar-preview { overflow-wrap: anywhere; }
-    .notification-stack { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 20; display: grid; gap: 8px; width: min(390px, calc(100vw - 28px)); pointer-events: none; }
-    .notification { display: flex; gap: 10px; align-items: flex-start; padding: 12px 10px 12px 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 5px 24px rgba(0,0,0,.24); pointer-events: auto; font-size: 13px; line-height: 1.45; }
+    .notification-stack { position: fixed; bottom: max(60px, calc(env(safe-area-inset-bottom) + 52px)); right: max(14px, env(safe-area-inset-right)); z-index: 20; display: grid; gap: 8px; width: min(390px, calc(100vw - 28px)); pointer-events: none; }
+    .notification { display: flex; gap: 10px; align-items: flex-start; padding: 12px 10px 12px 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 5px 24px rgba(0,0,0,.24); pointer-events: none; font-size: 13px; line-height: 1.45; }
     .notification-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--muted); }
     .notification[data-kind="error"] .notification-icon { color: var(--accent); }
     .notification[data-kind="success"] .notification-icon { color: #438b64; }
     .notification-message { flex: 1; min-width: 0; padding-block: 2px; overflow-wrap: anywhere; white-space: pre-line; }
-    .notification-close { flex: none; display: grid; place-items: center; min-height: 30px; width: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+    .notification-close { pointer-events: auto; flex: none; display: grid; place-items: center; min-height: 30px; width: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); }
     .notification-close:hover { color: var(--fg); background: var(--line); }
     .notification-close svg { width: 18px; height: 18px; }
     @media (max-width: 420px) { .notification-stack { right: 12px; left: 12px; width: auto; } }
-    @media (prefers-reduced-motion: no-preference) { .notification { animation: notification-in .16s ease-out; } @keyframes notification-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } } }
+    @media (prefers-reduced-motion: no-preference) { .notification { animation: notification-in .16s ease-out; } @keyframes notification-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } } }
     #calendar-dialog .note + .note { margin-top: 8px; }
     footer { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 16px; color: var(--muted); font-size: 13px; justify-content: center; }
     a { color: inherit; text-underline-offset: 3px; }
@@ -1553,6 +1553,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const entry=notifications.get(group);
         if(!entry)return;
         clearTimeout(entry.timer);
+        document.removeEventListener('pointermove',entry.onPointerMove,true);
+        document.documentElement.removeEventListener('pointerleave',entry.onPointerLeave);
         const host=entry.node.parentElement;
         const focused=entry.node.contains(document.activeElement);
         entry.node.remove();notifications.delete(group);
@@ -1589,8 +1591,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const entry={group,node,message,close,messageFor,kind,duration:kind==='error'?10000:8000,timer:null,hovered:false,focused:false,previousFocus:document.activeElement};
         notifications.set(group,entry);node.append(icon,message,close);host.append(node);updateNotification(entry);
         close.addEventListener('click',()=>dismissNotification(group,true));
-        node.addEventListener('pointerenter',()=>{entry.hovered=true;clearTimeout(entry.timer);});
-        node.addEventListener('pointerleave',()=>{entry.hovered=false;scheduleNotification(entry);});
+        // Track the pointer geometrically so toast text never blocks the calendar.
+        entry.onPointerMove=event=>{
+          const rect=node.getBoundingClientRect();
+          const hovered=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;
+          if(hovered===entry.hovered)return;
+          entry.hovered=hovered;
+          if(hovered)clearTimeout(entry.timer);else scheduleNotification(entry);
+        };
+        entry.onPointerLeave=()=>{
+          if(entry.hovered){entry.hovered=false;scheduleNotification(entry);}
+        };
+        document.addEventListener('pointermove',entry.onPointerMove,{passive:true,capture:true});
+        document.documentElement.addEventListener('pointerleave',entry.onPointerLeave);
         node.addEventListener('focusin',()=>{entry.focused=true;clearTimeout(entry.timer);});
         node.addEventListener('focusout',event=>{if(!node.contains(event.relatedTarget)){entry.focused=false;scheduleNotification(entry);}});
         scheduleNotification(entry);
