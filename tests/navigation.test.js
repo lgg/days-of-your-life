@@ -61,3 +61,9 @@ test('both inputs are immediately available in number-first order and both dialo
   assert.match(html,/id="help-close"/);
   assert.match(html,/let lastEditedJumpField=null,jumpBirth=null/);
 });
+
+test('reset clears live forms before reload and disables browser form restoration',()=>{
+  assert.match(html,/<form id="birth-form"[^>]*autocomplete="off"/);
+  assert.match(html,/<form id="jump-form"[^>]*autocomplete="off"/);
+  assert.match(html,/\$\('birth-form'\)\.reset\(\);\s*\$\('jump-form'\)\.reset\(\);\s*window\.location\.reload\(\)/);
+});

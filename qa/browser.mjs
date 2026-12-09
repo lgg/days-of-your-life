@@ -370,9 +370,10 @@ try {
       assert.equal(await page.locator('#reference-age').inputValue(),'100');
       page.once('dialog',dialog=>dialog.accept());
       await Promise.all([page.waitForNavigation(),page.locator('#reset-settings').click()]);
-      assert.equal(await page.locator('#birth-day').inputValue(),'');
+      for(const field of ['birth-day','birth-month','birth-year'])assert.equal(await page.locator('#'+field).inputValue(),'');
       assert.equal(await page.locator('#reference-age').inputValue(),'80');
       assert.equal(await page.locator('#results').isVisible(),false);
+      assert.equal(await page.locator('#export-today').isChecked(),false);
       assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated-app')),'keep');
       assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.calendar')),null);
       assert.equal(await page.evaluate(()=>localStorage.getItem('days-of-your-life.theme')),null);

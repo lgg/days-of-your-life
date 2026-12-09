@@ -720,7 +720,7 @@
     </header>
     <h1 data-i18n="title">One square. One day.</h1>
     <p class="intro" data-i18n="intro">See the days you have lived and the days ahead, on a single calendar.</p>
-    <form id="birth-form" class="no-print" novalidate>
+    <form id="birth-form" class="no-print" autocomplete="off" novalidate>
       <div class="fields">
         <label class="field"><span data-i18n="day">Day</span><input id="birth-day" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" data-i18n-placeholder="datePlaceholderDay" required></label>
         <label class="field"><span data-i18n="month">Month</span><input id="birth-month" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="MM" data-i18n-placeholder="datePlaceholderMonth" required></label>
@@ -768,7 +768,7 @@
     <dialog id="jump-dialog" class="no-print" aria-labelledby="jump-title">
       <div class="dialog-header"><h2 id="jump-title" data-i18n="goDay">Go to day</h2><button type="button" class="dialog-close" id="jump-close" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <p class="note" id="jump-range"></p>
-      <form id="jump-form" novalidate>
+      <form id="jump-form" autocomplete="off" novalidate>
         <div class="jump-fields">
           <label id="jump-number-field" class="field"><span data-i18n="dayNumber">Day number</span><input id="jump-number" type="number" inputmode="numeric" min="1" step="1" placeholder="7777" aria-describedby="jump-range jump-error jump-preview" autofocus></label>
           <label id="jump-date-field" class="field"><span data-i18n="goDate">By date</span><input id="jump-date" type="date" aria-describedby="jump-range jump-error jump-preview"></label>
@@ -821,8 +821,8 @@
       <section id="export-panel" class="export-panel no-print" hidden aria-label="Export" data-i18n-aria="export">
         <p class="note" data-i18n="exportIntro">Export the full calendar. All files are generated on your device.</p>
         <div class="export-options">
-          <label class="export-check"><input type="checkbox" id="export-today"><span data-i18n="highlight">Highlight today</span></label>
-          <label class="export-check"><input type="checkbox" id="export-summary" checked><span data-i18n="includeStats">Include statistics</span></label>
+          <label class="export-check"><input type="checkbox" autocomplete="off" id="export-today"><span data-i18n="highlight">Highlight today</span></label>
+          <label class="export-check"><input type="checkbox" autocomplete="off" id="export-summary" checked><span data-i18n="includeStats">Include statistics</span></label>
         </div>
         <p class="note" data-i18n="exportHelp">When highlighting is off, today is an empty square, ready to be marked by hand. Single-page PDF fits the full calendar; use multiple pages for larger squares.</p>
         <div class="export-group">
@@ -1945,8 +1945,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!clearAppPreferences(profileStorage,appPreferenceKeys(standalone,THEME_KEY,LANG_KEY))){
           showError('resetFailed');return;
         }
-        // Reload from defaults and the actual OS/browser preferences. Do not
-        // clear unrelated apps on the shared github.io origin.
+        // Firefox can restore form values on reload independently of localStorage.
+        // Reset the live forms before navigating so cleared dates cannot reappear.
+        $('birth-form').reset();
+        $('jump-form').reset();
         window.location.reload();
       });
       const panel=$('export-panel'), highlight=$('export-today'), includeSummary=$('export-summary');

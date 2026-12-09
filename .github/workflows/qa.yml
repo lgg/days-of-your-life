@@ -8,13 +8,14 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: '22'
+          persist-credentials: false
       - run: npm test
       - run: npm install --no-save --package-lock=false playwright@1.65.2
-      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:browser

@@ -165,7 +165,7 @@ npx playwright install chromium firefox webkit
 npm run test:browser
 ```
 
-Set `BROWSER=chromium` to select an engine and `SCREENSHOTS=1` to save screenshots in `qa/screenshots/`. Playwright is a development-only tool, not a runtime dependency. The QA workflow runs the regression suite and all three browser engines on pull requests into `master`.
+Set `BROWSER=chromium` to select an engine and `SCREENSHOTS=1` to save screenshots in `qa/screenshots/`. Playwright is a development-only tool, not a runtime dependency. The QA workflow runs the regression suite and all three browser engines on pull requests into `master`, using the matching Playwright container image.
 
 </details>
 
