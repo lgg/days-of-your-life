@@ -1398,7 +1398,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return null;
     }
     function escapeIcsText(value) {
-      return String(value).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,'\\  <script id="profile-core">');
+      return String(value).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,char=>'\\'+char);
     }
     function foldIcsLine(line) {
       // RFC 5545 folds at 75 UTF-8 octets, including the continuation space.
