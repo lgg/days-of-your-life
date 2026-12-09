@@ -210,7 +210,8 @@ try {
       assert.ok(png.data.readUInt32BE(16)<=4096&&png.data.readUInt32BE(20)<=4096);
       await page.locator('#language-toggle[data-target="ru"]').click();
       const ruPdf=await download('#export-pdf','.pdf');
-      assert.ok(ruPdf.data.includes(Buffer.from('/ActualText <FEFF')));
+      assert.ok(ruPdf.data.includes(Buffer.from('/FontFile2')));
+      assert.ok(ruPdf.data.includes(Buffer.from('/ToUnicode')));
       await page.locator('#export-format').selectOption('svg');
       const ruSvg=await download('#export-image','.svg');
       assert.ok(ruSvg.data.toString().includes('Зим осталось'));

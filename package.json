@@ -1,6 +1,6 @@
 {
   "name": "days-of-your-life",
-  "version": "2.6.4",
+  "version": "2.6.5",
   "private": true,
   "description": "A minimal calendar of the days of your life",
   "scripts": {
